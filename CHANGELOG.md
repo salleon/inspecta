@@ -7,6 +7,9 @@ the technical detail.
 
 ## 30 November 2026
 
+- **[EnFact] Out to coworkers with the simpler site inductions (still
+  Build 10.0).** Android to coworkers; iPhone on TestFlight.
+
 - **[Both] Site inductions, simpler.** One button: Add induction code,
   with a title, the induction number and when it expires (or None).
   Nothing is filled in for you. Put a code in a folder you name (Mirvac,
