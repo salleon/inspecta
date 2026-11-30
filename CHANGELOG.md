@@ -5,6 +5,16 @@ matches a commit on the `test` branch (called `advanced_controls` until
 29 September 2026) or `main`; the commit itself has
 the technical detail.
 
+## 30 November 2026
+
+- **[Both] Site inductions, simpler.** One button: Add induction code,
+  with a title, the induction number and when it expires (or None).
+  Nothing is filled in for you. Put a code in a folder you name (Mirvac,
+  Lendlease), or leave it loose; tap a folder's name to fold it, Rename to
+  rename or delete it (its codes are kept). Tap a code to edit or delete
+  it. Codes you'd already saved carry over: a group's shared code becomes
+  a code in its folder, and sites that used it keep a copy.
+
 ## 27 November 2026
 
 - **[Both] Flow Excel and PDF: no empty " Hg column.** A sprinkler

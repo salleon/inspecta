@@ -1,6 +1,6 @@
-// Settings → Site inductions: groups (with a shared code, or a code on its
-// own), sites using the group's code or their own, Copy, due dates that
-// change colour, and every backup carrying them so a restore brings them back.
+// Settings → Site inductions: codes with a title, number and expiry, loose or
+// in folders; Copy, due dates that change colour, older shared group codes
+// carried over, and every backup carrying them so a restore brings them back.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -40,95 +40,93 @@ after(async () => {
   await app?.close();
 });
 
+const add = async ({ title, code, expires, folder, newFolder }) => {
+  await page.getByRole("button", { name: "Add induction code" }).click();
+  await sheet().getByLabel("Title").fill(title);
+  await sheet().getByLabel("Induction number").fill(code);
+  if (expires) await sheet().getByLabel("Expires").fill(expires);
+  else await sheet().getByRole("switch").click();
+  if (folder) await sheet().getByRole("button", { name: folder, exact: true }).click();
+  if (newFolder) {
+    await sheet().getByRole("button", { name: "+ New folder" }).click();
+    await sheet().getByLabel("New folder name").fill(newFolder);
+  }
+  await sheet().getByRole("button", { name: "Save" }).click();
+  await page.getByRole("status").filter({ hasText: "Added" }).waitFor();
+};
+
 test("Settings has Site inductions under You", async () => {
   await go(page, app, "/settings");
   assert.equal(await page.getByTestId("inductions-hint").innerText(), "None yet");
   await page.getByRole("button", { name: /Site inductions/ }).click();
-  await page.getByText("No inductions yet").waitFor();
+  await page.getByText("No induction codes yet.").waitFor();
   assert.match(page.url(), /#\/settings\/inductions$/);
 });
 
-test("a group can stand on its own, with just its code", async () => {
-  await page.getByRole("button", { name: "Add" }).click();
-  await sheet().getByRole("button", { name: "Group", exact: true }).click();
-  await sheet().getByPlaceholder("e.g. Mirvac").fill("Mirvac");
-  await sheet().getByPlaceholder("e.g. MIR-883120").fill("MIR-40213");
-  await sheet().getByLabel("Expires").fill(day(75));
+test("nothing pre-filled; title, number and expiry are required", async () => {
+  await page.getByRole("button", { name: "Add induction code" }).click();
+  assert.equal(await sheet().getByLabel("Title").inputValue(), "");
+  assert.equal(await sheet().getByLabel("Expires").inputValue(), "");
   await sheet().getByRole("button", { name: "Save" }).click();
-  const g = page.getByTestId("ind-group");
-  await g.waitFor();
-  assert.equal(await g.getByTestId("code").innerText(), "MIR-40213");
-  assert.equal(await g.getByTestId("due").getAttribute("data-stage"), "far");
-  // nothing to collapse
-  assert.equal(await g.locator("[aria-expanded]").count(), 0);
-  const [group] = await store("inductionGroups");
-  assert.equal(group.name, "Mirvac");
-  assert.equal(group.expires, day(75));
+  assert.equal(await sheet().getByText("Required").count(), 3);
+  await sheet().getByRole("button", { name: "Cancel" }).click();
+  assert.equal(await store("inductions").then((a) => a.length), 0);
 });
 
-test("a site in a group uses the group's code, or its own", async () => {
-  // uses Mirvac's code (on by default)
-  await page.getByRole("button", { name: "Add" }).click();
-  await sheet().getByPlaceholder("e.g. Barangaroo Tower 2").fill("Harold Park");
-  await sheet().getByRole("button", { name: "Mirvac" }).click();
-  assert.equal(await sheet().getByRole("switch", { name: /Use Mirvac's code/ }).getAttribute("aria-checked"), "true");
-  assert.equal(await sheet().getByPlaceholder("e.g. MIR-883120").count(), 0);
-  await sheet().getByRole("button", { name: "Save" }).click();
-  await page.getByText("Group code", { exact: true }).waitFor();
-
-  // its own code, due in 5 days
-  await page.getByRole("button", { name: "Add" }).click();
-  await sheet().getByPlaceholder("e.g. Barangaroo Tower 2").fill("200 George St");
-  await sheet().getByRole("button", { name: "Mirvac" }).click();
-  await sheet().getByRole("switch", { name: /Use Mirvac's code/ }).click();
-  await sheet().getByPlaceholder("e.g. MIR-883120").fill("MIR-772041");
-  await sheet().getByLabel("Expires").fill(day(5));
-  await sheet().getByRole("button", { name: "Save" }).click();
-  await page.getByText("Own code").waitFor();
-  const g = page.getByTestId("ind-group");
-  assert.deepEqual(await g.getByTestId("code").allInnerTexts(), ["MIR-40213", "MIR-772041"]);
-  assert.deepEqual(await g.getByTestId("due").evaluateAll((els) => els.map((e) => e.dataset.stage)), ["far", "7"]);
-  // collapses to just the group's code
-  await g.locator("[aria-expanded]").click();
-  assert.equal(await g.getByTestId("ind-site").count(), 0);
-  await g.locator("[aria-expanded]").click();
-  assert.equal(await g.getByTestId("ind-site").count(), 2);
-  const sites = await store("inductions");
-  assert.deepEqual(sites.map((s) => [s.name, s.useGroup, s.code]).sort(), [["200 George St", false, "MIR-772041"], ["Harold Park", true, ""]]);
+test("codes go in a new folder, an existing one, or none", async () => {
+  await add({ title: "Mirvac (all sites)", code: "MIR-40213", expires: day(75), newFolder: "Mirvac" });
+  await add({ title: "200 George St", code: "MIR-772041", expires: day(5), folder: "Mirvac" });
+  await add({ title: "RPA Hospital", code: "SLHD-0937", expires: day(-3) });
+  await add({ title: "Ausgrid", code: "AG-551902" });
+  const f = page.getByTestId("ind-folder");
+  assert.equal(await f.count(), 1);
+  // soonest first
+  assert.deepEqual(await f.getByTestId("code").allInnerTexts(), ["MIR-772041", "MIR-40213"]);
+  assert.deepEqual(await f.getByTestId("due").evaluateAll((els) => els.map((e) => e.dataset.stage)), ["7", "far"]);
+  // folds
+  await f.locator("[aria-expanded]").click();
+  assert.equal(await f.getByTestId("ind-code").count(), 0);
+  await f.locator("[aria-expanded]").click();
+  assert.equal(await f.getByTestId("ind-code").count(), 2);
+  // loose: expired goes red, no expiry has no badge
+  const rpa = page.getByTestId("ind-code").filter({ hasText: "RPA Hospital" });
+  assert.equal(await rpa.getByTestId("due").innerText(), "Expired 3 days ago");
+  assert.equal(await page.getByTestId("ind-code").filter({ hasText: "Ausgrid" }).getByTestId("due").count(), 0);
+  const [folder] = await store("inductionGroups");
+  assert.equal(folder.name, "Mirvac");
+  const codes = await store("inductions");
+  assert.deepEqual(codes.map((c) => [c.name, c.groupId === folder.id, c.expires ?? null]).sort(), [["200 George St", true, day(5)], ["Ausgrid", false, null], ["Mirvac (all sites)", true, day(75)], ["RPA Hospital", false, day(-3)]]);
 });
 
-test("a site in no group, already expired, goes red", async () => {
-  await page.getByRole("button", { name: "Add" }).click();
-  await sheet().getByPlaceholder("e.g. Barangaroo Tower 2").fill("RPA Hospital");
-  await sheet().getByPlaceholder("e.g. MIR-883120").fill("SLHD-0937");
-  await sheet().getByLabel("Expires").fill(day(-3));
+test("tap a code to edit it", async () => {
+  await page.getByTestId("ind-code").filter({ hasText: "Ausgrid" }).click();
+  assert.equal(await sheet().getByText("Edit induction code").count(), 1);
+  await sheet().getByLabel("Title").fill("Ausgrid, Olympic Park");
   await sheet().getByRole("button", { name: "Save" }).click();
-  await page.getByText("No group", { exact: true }).waitFor();
-  const card = page.getByTestId("ind-site").filter({ hasText: "RPA Hospital" });
-  assert.equal(await card.getByTestId("due").innerText(), "Expired 3 days ago");
-  assert.equal(await card.getByTestId("due").getAttribute("data-stage"), "gone");
+  await page.getByText("Ausgrid, Olympic Park").waitFor();
 });
 
 test("Copy puts the code on the clipboard", async () => {
-  await page.getByRole("button", { name: "Copy MIR-40213" }).click();
+  await page.getByRole("button", { name: "Copy MIR-40213", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "Copied MIR-40213" }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "MIR-40213");
-  assert.equal(await page.getByRole("button", { name: "Copy MIR-40213" }).innerText(), "Copied");
+  assert.equal(await page.getByRole("button", { name: "Copy MIR-40213", exact: true }).innerText(), "Copied");
 });
 
-test("search finds a group by name or code, and a site by name", async () => {
+test("search finds a code by title or number, or a folder by name", async () => {
   await page.getByLabel("Search").fill("mir-4");
-  assert.equal(await page.getByTestId("ind-group").count(), 1);
-  assert.equal(await page.getByText("RPA Hospital").count(), 0);
+  assert.equal(await page.getByTestId("ind-code").count(), 1);
   await page.getByLabel("Search").fill("rpa");
-  assert.equal(await page.getByTestId("ind-group").count(), 0);
-  assert.equal(await page.getByText("RPA Hospital").count(), 1);
+  assert.equal(await page.getByTestId("ind-folder").count(), 0);
+  assert.equal(await page.getByTestId("ind-code").count(), 1);
+  await page.getByLabel("Search").fill("mirvac");
+  assert.equal(await page.getByTestId("ind-code").count(), 2);
   await page.getByLabel("Search").fill("");
 });
 
 test("Settings shows the count and what's expired", async () => {
   await go(page, app, "/settings");
-  assert.equal(await page.getByTestId("inductions-hint").innerText(), "3 inductions · 1 expired");
+  assert.equal(await page.getByTestId("inductions-hint").innerText(), "4 codes · 1 expired");
 });
 
 test("every backup carries the inductions; restoring brings them back", async () => {
@@ -138,8 +136,8 @@ test("every backup carries the inductions; restoring brings them back", async ()
   const file = await download(page, () => page.getByRole("button", { name: "Back up 1 site" }).click());
   const json = JSON.parse(zipText(file.path, "inductions.json"));
   assert.equal(json.type, "inspecta-inductions");
-  assert.deepEqual(json.groups.map((g) => g.code), ["MIR-40213"]);
-  assert.equal(json.sites.length, 3);
+  assert.equal(json.groups.length, 1);
+  assert.equal(json.sites.length, 4);
 
   // gone from the phone, then restored
   await page.evaluate(async () => {
@@ -158,25 +156,56 @@ test("every backup carries the inductions; restoring brings them back", async ()
   assert.match(await page.locator("text=Your site inductions are merged in.").innerText(), /merged in/);
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await page.getByText("Restore finished").waitFor();
-  assert.match(await page.locator("text=brought in").innerText(), /4 site inductions brought in\./);
+  assert.match(await page.locator("text=brought in").innerText(), /5 site inductions brought in\./);
   await page.getByRole("button", { name: "OK", exact: true }).click();
   // (as JSON: a field left empty is the same whether written as undefined or not at all)
   const sortById = (a) => JSON.parse(JSON.stringify([...a].sort((x, y) => x.id.localeCompare(y.id))));
   assert.deepEqual(sortById(await store("inductionGroups")), sortById(groups));
   assert.deepEqual(sortById(await store("inductions")), sortById(sites));
   await go(page, app, "/settings");
-  assert.equal(await page.getByTestId("inductions-hint").innerText(), "3 inductions · 1 expired");
+  assert.equal(await page.getByTestId("inductions-hint").innerText(), "4 codes · 1 expired");
 });
 
-test("deleting a group keeps its sites, with its code", async () => {
+test("an older group's shared code becomes a code in its folder", async () => {
+  await page.evaluate(async (exp) => {
+    const req = indexedDB.open("inspecta");
+    const idb = await new Promise((r) => (req.onsuccess = () => r(req.result)));
+    const tx = idb.transaction(["inductions", "inductionGroups"], "readwrite");
+    tx.objectStore("inductionGroups").put({ id: "lend", name: "Lendlease", colour: "#7bd88f", code: "LL-883120", expires: exp, createdAt: 1, updatedAt: 1 });
+    tx.objectStore("inductions").put({ id: "bay", name: "Barangaroo", groupId: "lend", useGroup: true, code: "", createdAt: 1, updatedAt: 1 });
+    await new Promise((r) => (tx.oncomplete = r));
+    idb.close();
+  }, day(48));
   await go(page, app, "/settings/inductions");
-  await page.getByTestId("ind-group").getByRole("button", { name: "Edit" }).click();
-  await sheet().getByRole("button", { name: "Delete" }).click();
+  const f = page.getByTestId("ind-folder").filter({ hasText: "Lendlease" });
+  assert.deepEqual((await f.getByTestId("ind-code").allInnerTexts()).map((t) => t.split("\n")[0]).sort(), ["Barangaroo", "Lendlease"]);
+  assert.deepEqual(await f.getByTestId("code").allInnerTexts(), ["LL-883120", "LL-883120"]);
+  assert.equal((await store("inductionGroups")).find((g) => g.id === "lend").code, "");
+});
+
+test("rename a folder; deleting it keeps its codes", async () => {
+  const f = page.getByTestId("ind-folder").filter({ hasText: "Lendlease" });
+  await f.getByRole("button", { name: "Rename" }).click();
+  await sheet().getByLabel("Name").fill("mirvac");
+  await sheet().getByRole("button", { name: "Save" }).click();
+  await sheet().getByText("Already used").waitFor();
+  await sheet().getByLabel("Name").fill("Lendlease NSW");
+  await sheet().getByRole("button", { name: "Save" }).click();
+  await page.getByText("Lendlease NSW").waitFor();
+  await page.getByTestId("ind-folder").filter({ hasText: "Lendlease NSW" }).getByRole("button", { name: "Rename" }).click();
+  await sheet().getByRole("button", { name: "Delete folder" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).last().click();
-  await page.getByText("Group deleted, its sites kept").waitFor();
-  assert.equal(await page.getByTestId("ind-group").count(), 0);
-  const harold = (await store("inductions")).find((s) => s.name === "Harold Park");
-  assert.equal(harold.code, "MIR-40213");
-  assert.equal(harold.groupId, undefined);
+  await page.getByRole("status").filter({ hasText: "Folder deleted" }).waitFor();
+  assert.equal(await page.getByTestId("ind-folder").count(), 1);
+  assert.equal((await store("inductions")).find((c) => c.id === "bay").groupId, undefined);
+});
+
+test("delete a code", async () => {
+  await page.getByTestId("ind-code").filter({ hasText: "Barangaroo" }).click();
+  await sheet().getByRole("button", { name: "Delete" }).click();
+  await page.getByText("Delete this code?").waitFor();
+  await page.getByRole("button", { name: "Delete", exact: true }).last().click();
+  await page.getByRole("status").filter({ hasText: "Deleted" }).waitFor();
+  assert.equal((await store("inductions")).some((c) => c.id === "bay"), false);
   assert.deepEqual(errors, []);
 });

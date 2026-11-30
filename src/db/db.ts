@@ -8,7 +8,7 @@ import { RENAMED_CODES } from "../lib/esrCategories";
 import { isExportBusy } from "../lib/exportBusy";
 import { renderMarkedSafe, rotatePhoto, shownBlob } from "../lib/markup";
 import { photoJob, whenCameraIdle } from "../lib/photoWork";
-import { GROUP_COLOURS, mergeInductions, type Induction, type InductionGroup } from "../lib/inductions";
+import { GROUP_COLOURS, mergeInductions, toFolders, type Induction, type InductionGroup } from "../lib/inductions";
 
 class InspectaDB extends Dexie {
   sites!: Table<Site, string>;
@@ -891,53 +891,42 @@ export async function deleteAllData() {
 // ---- site inductions (lib/inductions) ----
 
 export async function listInductions() {
-  const [groups, sites] = await Promise.all([db.inductionGroups.toArray(), db.inductions.toArray()]);
-  return { groups, sites };
+  return db.transaction("rw", [db.inductionGroups, db.inductions], async () => {
+    const [groups, sites] = await Promise.all([db.inductionGroups.toArray(), db.inductions.toArray()]);
+    // groups with a shared code (older phones, old backups) become folders
+    const moved = toFolders(groups, sites);
+    if (!moved.groups.length && !moved.sites.length) return { groups, sites };
+    await db.inductionGroups.bulkPut(moved.groups);
+    await db.inductions.bulkPut(moved.sites);
+    return { groups: await db.inductionGroups.toArray(), sites: await db.inductions.toArray() };
+  });
 }
 
-export async function saveInduction(site: Omit<Induction, "createdAt" | "updatedAt"> & { createdAt?: number }) {
+export async function saveInduction(code: Omit<Induction, "createdAt" | "updatedAt"> & { createdAt?: number }) {
   const now = Date.now();
-  await db.inductions.put({ ...site, createdAt: site.createdAt ?? now, updatedAt: now });
+  await db.inductions.put({ ...code, createdAt: code.createdAt ?? now, updatedAt: now });
 }
 
 export async function deleteInduction(id: string) {
   await db.inductions.delete(id);
 }
 
-// a new group takes the next colour along
-export async function saveInductionGroup(group: Omit<InductionGroup, "createdAt" | "updatedAt" | "colour"> & { createdAt?: number; colour?: string }): Promise<InductionGroup> {
+// a new folder takes the next colour along
+export async function saveInductionGroup(folder: { id: string; name: string; colour?: string; createdAt?: number }): Promise<InductionGroup> {
   const now = Date.now();
-  const colour = group.colour ?? GROUP_COLOURS[(await db.inductionGroups.count()) % GROUP_COLOURS.length];
-  const saved: InductionGroup = { ...group, colour, createdAt: group.createdAt ?? now, updatedAt: now };
-  await db.transaction("rw", [db.inductionGroups, db.inductions], async () => {
-    const had = await db.inductionGroups.get(group.id);
-    await db.inductionGroups.put(saved);
-    // a group just given a code: its sites without their own use it
-    if (!had?.code && saved.code)
-      await db.inductions.where("groupId").equals(group.id).modify((s) => {
-        if (!s.code) {
-          s.useGroup = true;
-          s.updatedAt = now;
-        }
-      });
-  });
+  const colour = folder.colour ?? GROUP_COLOURS[(await db.inductionGroups.count()) % GROUP_COLOURS.length];
+  const saved: InductionGroup = { ...folder, colour, createdAt: folder.createdAt ?? now, updatedAt: now };
+  await db.inductionGroups.put(saved);
   return saved;
 }
 
-// Deleting a group keeps its sites: they move out of it, and the ones that
-// used its code keep a copy of it as their own.
+// Deleting a folder keeps its codes, out of any folder.
 export async function deleteInductionGroup(id: string) {
   const now = Date.now();
   await db.transaction("rw", [db.inductionGroups, db.inductions], async () => {
-    const g = await db.inductionGroups.get(id);
-    await db.inductions.where("groupId").equals(id).modify((s) => {
-      if (s.useGroup && g?.code) {
-        s.code = g.code;
-        s.expires = g.expires;
-      }
-      delete s.groupId;
-      s.useGroup = false;
-      s.updatedAt = now;
+    await db.inductions.where("groupId").equals(id).modify((c) => {
+      delete c.groupId;
+      c.updatedAt = now;
     });
     await db.inductionGroups.delete(id);
   });

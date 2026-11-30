@@ -44,7 +44,7 @@ export default function Settings() {
   const contractor = IS_CONTRACTOR;
   const [inductions, setInductions] = useState<{ text: string; expired: number } | null>(null);
   useEffect(() => {
-    void listInductions().then(({ groups, sites }) => setInductions(inductionsHint(groups, sites)));
+    void listInductions().then(({ sites }) => setInductions(inductionsHint(sites)));
   }, []);
 
   useBackHandler(() => {

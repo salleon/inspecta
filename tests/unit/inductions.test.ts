@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dueStage, dueText, inductionsHint, mergeInductions, usesGroup, groupSoonest, type Induction, type InductionGroup } from "../../src/lib/inductions";
+import { bySoonest, dueStage, dueText, inductionsHint, mergeInductions, toFolders, type Induction, type InductionGroup } from "../../src/lib/inductions";
 
 const now = new Date(2026, 10, 26, 15, 30); // 26 Nov 2026, mid-afternoon
 
@@ -28,29 +28,37 @@ test("cut-offs: more than 60, 31–60, 8–30, 1–7, today or gone", () => {
   assert.equal(dueText(undefined, now), "No expiry");
 });
 
-const group = (id: string, code: string, expires?: string): InductionGroup => ({ id, name: id, colour: "#fff", code, expires, createdAt: 1, updatedAt: 1 });
-const site = (id: string, o: Partial<Induction> = {}): Induction => ({ id, name: id, useGroup: false, code: "X", createdAt: 1, updatedAt: 1, ...o });
+const group = (id: string, code = "", expires?: string): InductionGroup => ({ id, name: id, colour: "#fff", code, expires, createdAt: 1, updatedAt: 1 });
+const code = (id: string, o: Partial<Induction> = {}): Induction => ({ id, name: id, code: "X", createdAt: 1, updatedAt: 1, ...o });
 
-test("a site uses its group's code only when the group has one", () => {
-  const groups = [group("mirvac", "MIR-1", "2027-01-01"), group("scentre", "")];
-  assert.equal(usesGroup(site("a", { groupId: "mirvac", useGroup: true, code: "" }), groups)?.id, "mirvac");
-  assert.equal(usesGroup(site("b", { groupId: "mirvac", useGroup: false }), groups), undefined);
-  assert.equal(usesGroup(site("c", { groupId: "scentre", useGroup: true }), groups), undefined);
+test("old groups with a shared code become folders, nothing lost", () => {
+  const groups = [group("mirvac", "MIR-1", "2027-01-01"), group("lend")];
+  const sites = [code("a", { groupId: "mirvac", useGroup: true, code: "" }), code("b", { groupId: "mirvac", code: "OWN-2" }), code("c", { groupId: "lend", useGroup: true, code: "L-3" })];
+  const out = toFolders(groups, sites, 9);
+  assert.deepEqual(out.groups.map((g) => [g.id, g.code, g.expires]), [["mirvac", "", undefined]]);
+  assert.deepEqual(
+    out.sites.map((s) => [s.id, s.name, s.groupId, s.code, s.expires, s.useGroup]),
+    [
+      ["a", "a", "mirvac", "MIR-1", "2027-01-01", false],
+      ["c", "c", "lend", "L-3", undefined, false],
+      ["mirvac-code", "mirvac", "mirvac", "MIR-1", "2027-01-01", undefined],
+    ],
+  );
+  // already folders: nothing to do
+  assert.deepEqual(toFolders([group("lend")], [code("b", { groupId: "lend" })]), { groups: [], sites: [] });
 });
 
-test("Settings hint counts sites and standalone group codes, and what's expired", () => {
-  const groups = [group("mirvac", "MIR-1", "2026-11-20"), group("solo", "SOLO-1", "2027-06-01"), group("lend", "LL-1", "2027-06-01")];
-  const sites = [site("a", { groupId: "mirvac", useGroup: true, code: "" }), site("b", { groupId: "lend", expires: "2026-12-10" }), site("c")];
-  // 3 sites + "solo" on its own; Mirvac's code has run out (a uses it)
-  assert.deepEqual(inductionsHint(groups, sites, now), { text: "4 inductions · 1 expired", expired: 1 });
-  assert.deepEqual(inductionsHint([], [site("c", { expires: "2026-12-10" })], now), { text: "1 induction · 1 due within 30 days", expired: 0 });
-  assert.deepEqual(inductionsHint([], [], now), { text: "None yet", expired: 0 });
+test("Settings hint counts codes, and what's due or expired", () => {
+  const codes = [code("a", { expires: "2026-11-26" }), code("b", { expires: "2026-12-10" }), code("c")];
+  // due today counts as expired, like its red badge
+  assert.deepEqual(inductionsHint(codes, now), { text: "3 codes · 1 expired", expired: 1 });
+  assert.deepEqual(inductionsHint([code("c", { expires: "2026-12-10" })], now), { text: "1 code · 1 due within 30 days", expired: 0 });
+  assert.deepEqual(inductionsHint([], now), { text: "None yet", expired: 0 });
 });
 
-test("a group's soonest date counts its sites' own codes", () => {
-  const groups = [group("lend", "LL-1", "2027-06-01")];
-  const sites = [site("b", { groupId: "lend", expires: "2026-12-06" }), site("a", { groupId: "lend", useGroup: true, code: "", expires: "2026-11-27" })];
-  assert.equal(groupSoonest(groups[0], sites, groups, now), 10);
+test("codes sort soonest first, then by title; no expiry last", () => {
+  const list = [code("z"), code("b", { expires: "2027-01-01" }), code("a", { expires: "2027-01-01" }), code("m", { expires: "2026-12-01" })];
+  assert.deepEqual(bySoonest(list, now).map((c) => c.id), ["m", "a", "b", "z"]);
 });
 
 test("restore merge: new ones added, the later edit of one on both wins", () => {

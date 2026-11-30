@@ -1,16 +1,14 @@
-// Site inductions (Settings → Site inductions): the induction numbers the
-// inspector has been given for the sites they visit, with when each runs
-// out. A group (e.g. Mirvac) can hold one code for all its sites, or stand
-// on its own with just that code; a site in it can still have its own.
-// Kept on the phone (db inductions / inductionGroups) and in backups.
+// Site inductions (Settings → Site inductions): the induction codes the
+// inspector has been given, each with a title and when it runs out, loose or
+// in a folder they name. Kept on the phone (db inductions = codes,
+// inductionGroups = folders) and in backups.
 
 export interface InductionGroup {
   id: string;
   name: string;
   colour: string;
-  // the group's shared induction number ("" for none)
-  code: string;
-  // yyyy-mm-dd; undefined for no expiry
+  // older phones and backups: the group's shared code (toFolders moves it out)
+  code?: string;
   expires?: string;
   createdAt: number;
   updatedAt: number;
@@ -18,12 +16,14 @@ export interface InductionGroup {
 
 export interface Induction {
   id: string;
-  // the site's name, as the inspector knows it
+  // the code's title, e.g. "Mirvac (all sites)"
   name: string;
+  // its folder
   groupId?: string;
-  // uses the group's code (when the group has one) instead of its own
-  useGroup: boolean;
+  // older phones and backups: used the group's shared code
+  useGroup?: boolean;
   code: string;
+  // yyyy-mm-dd; undefined for no expiry
   expires?: string;
   createdAt: number;
   updatedAt: number;
@@ -89,48 +89,42 @@ export function dueText(expires: string | undefined, now: Date = new Date()): st
   return `Expired ${-n} day${n === -1 ? "" : "s"} ago`;
 }
 
-// a site uses its group's code when it's set to and the group has one
-export function usesGroup(site: Induction, groups: InductionGroup[]): InductionGroup | undefined {
-  if (!site.useGroup || !site.groupId) return undefined;
-  const g = groups.find((x) => x.id === site.groupId);
-  return g?.code ? g : undefined;
+// The first version had groups with one shared code that sites could use.
+// A group is now just a folder: its code becomes a code of its own in it
+// (same id each time, so an old backup restored later doesn't add it twice),
+// and sites that used it keep a copy. Returns the records to write.
+export function toFolders(groups: InductionGroup[], sites: Induction[], now = Date.now()): { groups: InductionGroup[]; sites: Induction[] } {
+  const out = { groups: [] as InductionGroup[], sites: [] as Induction[] };
+  for (const s of sites) {
+    if (!s.useGroup) continue;
+    const g = groups.find((x) => x.id === s.groupId);
+    out.sites.push({ ...s, useGroup: false, code: g?.code || s.code, expires: g?.code ? g.expires : s.expires, updatedAt: now });
+  }
+  for (const g of groups) {
+    if (!g.code) continue;
+    out.groups.push({ ...g, code: "", expires: undefined, updatedAt: now });
+    out.sites.push({ id: `${g.id}-code`, name: g.name, groupId: g.id, code: g.code, expires: g.expires, createdAt: g.createdAt, updatedAt: now });
+  }
+  return out;
 }
 
-// every code that can run out: each group's, and each site's own
-export function expiries(groups: InductionGroup[], sites: Induction[]): string[] {
-  return [...groups.filter((g) => g.code && g.expires).map((g) => g.expires!), ...sites.filter((s) => !usesGroup(s, groups) && s.code && s.expires).map((s) => s.expires!)];
-}
-
-// the Settings row's hint: "4 sites · 1 expired"
-export function inductionsHint(groups: InductionGroup[], sites: Induction[], now: Date = new Date()): { text: string; expired: number } {
-  const standalone = groups.filter((g) => g.code && !sites.some((s) => s.groupId === g.id)).length;
-  const n = sites.length + standalone;
+// the Settings row's hint: "4 codes · 1 expired"
+export function inductionsHint(codes: Induction[], now: Date = new Date()): { text: string; expired: number } {
+  const n = codes.length;
   if (!n) return { text: "None yet", expired: 0 };
-  const left = expiries(groups, sites).map((e) => daysLeft(e, now));
-  const expired = left.filter((d) => d < 0).length;
-  const soon = left.filter((d) => d >= 0 && d <= 30).length;
-  const what = `${n} ${n === 1 ? "induction" : "inductions"}`;
+  const left = codes.filter((c) => c.expires).map((c) => daysLeft(c.expires!, now));
+  const expired = left.filter((d) => d <= 0).length;
+  const soon = left.filter((d) => d > 0 && d <= 30).length;
+  const what = `${n} ${n === 1 ? "code" : "codes"}`;
   if (expired) return { text: `${what} · ${expired} expired`, expired };
   if (soon) return { text: `${what} · ${soon} due within 30 days`, expired: 0 };
   return { text: what, expired: 0 };
 }
 
-// soonest first; no expiry last
-export function bySoonest<T>(list: T[], expires: (x: T) => string | undefined, now: Date = new Date()): T[] {
-  const key = (x: T) => {
-    const e = expires(x);
-    return e ? daysLeft(e, now) : Infinity;
-  };
-  return [...list].sort((a, b) => key(a) - key(b));
-}
-
-// a group's soonest date: its own code's, or any of its sites' own
-export function groupSoonest(group: InductionGroup, sites: Induction[], groups: InductionGroup[], now: Date = new Date()): number {
-  const days = [
-    group.code && group.expires ? daysLeft(group.expires, now) : Infinity,
-    ...sites.filter((s) => s.groupId === group.id && !usesGroup(s, groups) && s.expires).map((s) => daysLeft(s.expires!, now)),
-  ];
-  return Math.min(...days);
+// soonest first, then by title; no expiry last
+export function bySoonest(codes: Induction[], now: Date = new Date()): Induction[] {
+  const key = (c: Induction) => (c.expires ? daysLeft(c.expires, now) : Infinity);
+  return [...codes].sort((a, b) => key(a) - key(b) || a.name.localeCompare(b.name));
 }
 
 // Restore: records from a backup merged into the phone's by id; the later
