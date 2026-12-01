@@ -7,6 +7,9 @@ the technical detail.
 
 ## 1 December 2026
 
+- **[EnFact] Out to coworkers with "Notes during testing" on flow tests
+  (still Build 10.0).** Android to coworkers; no iPhone build.
+
 - **[Both] Flow tests: "Notes during testing", not "Defects".** The
   findings printed after a flow test (PDF, Excel and preview) are now
   headed "Notes during testing", and the Excel's Defect column is "Notes".
