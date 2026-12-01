@@ -11,8 +11,10 @@ the technical detail.
   report.** The Excel now suggests wording for three more defects:
   combustible storage under or inside a fire stair, a fire-mode fan with
   neither a duct probe nor a 003 lock, and an extinguisher sign with no
-  extinguisher (offered as the second option for now). "Exit sign does not
-  direct" now finds the wrong-direction exit sign wording.
+  extinguisher (which no longer gets the "location sign missing" wording).
+  "Exit sign does not direct" now finds the wrong-direction exit sign
+  wording, and a missing block plan at the booster no longer also offers
+  the booster signage wording.
 
 - **[EnFact] Out to coworkers with "Notes during testing" on flow tests
   (still Build 10.0).** Android to coworkers; no iPhone build.

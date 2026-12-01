@@ -415,6 +415,7 @@ export const COMMON_DEFECTS: CommonDefect[] = [
     issue: "Booster obscured / booster signage missing or non-compliant",
     match: [["booster", "booster assembly"], ["obscured", "obstructed", "blocked", "covered", "hidden", "sign", "signage", "vegetation", "overgrown", "bins", "parked"]],
     categories: ["5.1"],
+    unless: ["block plan", "blockplan"],
     wording: "As per AS2419.1 Cl 5.6.8, boosters must be easily identifiable, with signage in letters at least 50mm high and maximum boost pressure shown.\n\nClear obstructions and install compliant, permanently mounted signage.",
   },
   {
@@ -883,6 +884,7 @@ export const COMMON_DEFECTS: CommonDefect[] = [
     match: [["extinguisher", "extinguishers", "pfe", "portable"], ["location sign", "sign", "signage", "id sign"], ["missing", "no", "not provided", "absent", "none", "without", "required", "not installed"]],
     categories: ["5.5"],
     subjectFromCategory: true,
+    unless: ["no extinguisher", "extinguisher not provided", "extinguisher missing", "missing extinguisher"],
     wording: "Fire Extinguisher location sign needs to be installed 2000mm from floor, directly above extinguisher as per AS2444.",
   },
   {

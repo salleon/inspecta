@@ -190,8 +190,12 @@ test("real report: Club Wyndham Sydney 2026", () => {
     ["Fan isolator missing 003 lock", "6.1", "CI-61"],
   ];
   for (const [note, category, want] of rows) assert.equal(id(note, category), want, note);
-  // a sign with no extinguisher: offered, behind the missing-sign wording for now
-  assert.equal(suggestionFor("Extinguisher signage but no extinguisher provided", "5.5")?.alternative?.id, "EF-51");
+  // a sign with no extinguisher: not the missing-sign wording
+  assert.equal(id("Extinguisher signage but no extinguisher provided", "5.5"), "EF-51");
+  assert.equal(id("Portable extinguishers are missing location sign above mounted location", "5.5"), "EF-39");
+  // a block plan at the booster: the block plan wording alone, High
+  const plan = suggestionFor("No sprinkler block plan provided at booster", "5.1");
+  assert.deepEqual([plan?.defect.id, plan?.alternative?.id, plan?.confidence], ["CI-44", undefined, "High"]);
 });
 
 test("unclear or uncommon notes stay blank", () => {
