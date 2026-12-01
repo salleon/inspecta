@@ -101,9 +101,9 @@ code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: 
     <div class="apps">
       <div class="col enfact">
         <header><h3>Inspecta - EnFact</h3><small>For EnFact staff · <code>au.com.inspecta.app</code></small></header>
-        <div class="row"><div class="what">Android <span class="pill main">main</span></div><div class="how">Play internal testing, to coworkers. Build Android APK on main, App EnFact, tick Publish to Play.</div></div>
+        <div class="row"><div class="what">Android <span class="pill main">main</span></div><div class="how"><b>The one that always goes out.</b> Play internal testing, to coworkers. Build Android APK on main, App EnFact, tick Publish to Play.</div></div>
         <div class="row"><div class="what">Android Test <span class="pill test">test</span></div><div class="how">Your phone only. Build Android APK on test, App EnFact.</div></div>
-        <div class="row"><div class="what">iPhone <span class="pill main">main</span> <span class="pill auto">starts by itself</span></div><div class="how">TestFlight, for you to check at home. Codemagic builds it on every push to main.</div></div>
+        <div class="row"><div class="what">iPhone <span class="pill main">main</span> <span class="pill auto">start by hand</span></div><div class="how">TestFlight, only when you ask. In Codemagic: Start new build, choose "Inspecta - EnFact (iOS)" on main.</div></div>
       </div>
       <div class="col site">
         <header><h3>Inspecta - Site Inspections</h3><small>For other contractors · <code>au.com.inspecta.site</code></small></header>
@@ -130,7 +130,6 @@ code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: 
         <h3>Release to EnFact coworkers</h3>
         <div class="say">Tell Claude: <b>"Release EnFact."</b> Claude writes the changelog line (the build number only changes if you ask), merges <code>test</code> into <code>main</code> and gives you the What's new text.</div>
         <ol>
-          <li>The EnFact iPhone build starts by itself.</li>
           <li>GitHub → Actions → <b>Build Android APK</b> → Run workflow. Choose branch <code>main</code> and App <b>EnFact</b>, tick <b>Publish to Play</b>, paste What's new, then Run.</li>
         </ol>
       </div>
@@ -139,8 +138,7 @@ code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: 
         <div class="say">Tell Claude: <b>"Release Site Inspections."</b> Claude does the same steps for the Site Inspections build number.</div>
         <ol>
           <li>GitHub → Actions → <b>Build Android APK</b> → Run workflow. Choose branch <code>main</code> and App <b>Contractor</b>, tick <b>Publish to Play</b>, paste What's new, then Run.</li>
-          <li>Codemagic → Start new build → <b>Inspecta - Site Inspections (iOS)</b> on <code>main</code>.</li>
-          <li>Merging to <code>main</code> also starts an EnFact iPhone build. That's harmless, so let it run.</li>
+          <li>Only if you want iPhone too: Codemagic → Start new build → <b>Inspecta - Site Inspections (iOS)</b> on <code>main</code>.</li>
         </ol>
       </div>
     </div>
@@ -157,10 +155,10 @@ code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: 
 
   <section>
     <h2>Right now</h2>
-    <p class="lede" style="margin:-6px 0 14px">Last updated 30 Nov 2026. Claude updates this page whenever something is released or an app, branch or build step changes.</p>
+    <p class="lede" style="margin:-6px 0 14px">Last updated 1 Dec 2026. Claude updates this page whenever something is released or an app, branch or build step changes.</p>
     <div class="now">
-      <div class="stat"><span class="v">Level</span><span class="k"><code>main</code> has everything on <code>test</code> as of 30 Nov 2026. EnFact went out on 30 Nov with the simpler Site inductions (Android to coworkers; iPhone started by itself). Site Inspections still has the 26 Nov version</span></div>
-      <div class="stat"><span class="v">10.0</span><span class="k">EnFact build label (Android to coworkers, iPhone on TestFlight). Out again on 30 Nov, still 10.0</span></div>
+      <div class="stat"><span class="v">Level</span><span class="k"><code>main</code> has everything on <code>test</code> as of 1 Dec 2026, including Send All on the export screen (not built yet). EnFact went out on 30 Nov with the simpler Site inductions. Site Inspections still has the 26 Nov version. iPhone builds now start only by hand, when you ask</span></div>
+      <div class="stat"><span class="v">10.0</span><span class="k">EnFact build label (Android to coworkers; iPhone on TestFlight when asked). Out again on 30 Nov, still 10.0</span></div>
       <div class="stat"><span class="v">1.1</span><span class="k">Site Inspections build label (Android internal testing; iPhone started by hand in Codemagic). Out again on 26 Nov, still 1.1</span></div>
     </div>
   </section>
