@@ -7,6 +7,9 @@ the technical detail.
 
 ## 1 December 2026
 
+- **[Contractor] Site Inspections out with Send All and the simpler site
+  inductions (still 1.1).** Android internal testing; no iPhone build.
+
 - **[EnFact] Out to coworkers with Send All on the export screen (still
   Build 10.0).** Android to coworkers. iPhone builds now only start when
   asked for.
