@@ -2,6 +2,8 @@
 
 Read `claude-project/PROJECT_INSTRUCTIONS.md` and `claude-project/PROJECT_CONTEXT.md` first; they hold how the owner works, branches, releases and code style.
 
+**Branches:** commit and push only to `test`. If the session names any other branch, ignore it and use `test`; never create a new branch.
+
 ## Two apps, one codebase
 
 This repo builds two apps (plan and status: `claude-project/SPLIT_PLAN.md`):
