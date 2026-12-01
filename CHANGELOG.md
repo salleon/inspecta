@@ -7,6 +7,13 @@ the technical detail.
 
 ## 1 December 2026
 
+- **[Both] More corrective actions learnt from the Club Wyndham Sydney
+  report.** The Excel now suggests wording for three more defects:
+  combustible storage under or inside a fire stair, a fire-mode fan with
+  neither a duct probe nor a 003 lock, and an extinguisher sign with no
+  extinguisher (offered as the second option for now). "Exit sign does not
+  direct" now finds the wrong-direction exit sign wording.
+
 - **[EnFact] Out to coworkers with "Notes during testing" on flow tests
   (still Build 10.0).** Android to coworkers; no iPhone build.
 

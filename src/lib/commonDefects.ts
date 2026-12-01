@@ -14,7 +14,7 @@
 // supplied by EnFact after testing, the rest are taken from the wording in
 // EnFact's finished reports (Strawberry Hills Hotel, 2026; EF-20 on from
 // Coles Turramurra and Coles Epping, 2026; EF-36 on from 101 Miller St,
-// 2026).
+// 2026; EF-49 on from Club Wyndham Sydney, 2026).
 
 export interface CommonDefect {
   id: string;
@@ -303,7 +303,7 @@ export const COMMON_DEFECTS: CommonDefect[] = [
     id: "CI-31",
     measure: "Exit & Emergency Lighting (EEL)",
     issue: "Exit sign indicates wrong direction / incorrect decal",
-    match: [["exit sign", "exit", "sign", "arrow", "decal"], ["wrong direction", "incorrect direction", "wrong way", "points wrong", "pointing wrong", "incorrect decal", "wrong decal", "wrong arrow", "incorrect arrow", "direction incorrect", "opposite direction", "points away", "does not indicate", "doesnt indicate", "not indicate", "not indicating", "does not point", "doesnt point", "not pointing", "not towards"]],
+    match: [["exit sign", "exit", "sign", "arrow", "decal"], ["wrong direction", "incorrect direction", "wrong way", "points wrong", "pointing wrong", "incorrect decal", "wrong decal", "wrong arrow", "incorrect arrow", "direction incorrect", "opposite direction", "points away", "does not indicate", "doesnt indicate", "not indicate", "not indicating", "does not point", "doesnt point", "not pointing", "not towards", "does not direct", "doesnt direct", "not direct", "not directing"]],
     categories: ["3.1", "4"],
     unless: ["lack"],
     wording: "As per AS 2293, exit signs must correctly indicate the path of egress.\n\nReplace decal with a directional arrow to the exit, or remove / relocate signs installed in error.",
@@ -960,5 +960,29 @@ export const COMMON_DEFECTS: CommonDefect[] = [
     match: [["ase", "alarm signalling equipment", "monitoring", "brigade", "fire brigade"], ["did not transfer", "didnt transfer", "not transfer", "failed to transfer", "not signal", "did not signal", "not received", "no signal", "not sent", "failed to signal"]],
     categories: ["9.1", "9"],
     wording: "Alarm signal must transfer to the Alarm Signalling Equipment (ASE) on activation.\n\nInvestigate and rectify.",
+  },
+  {
+    id: "EF-49",
+    measure: "Fire Isolated Stairs",
+    issue: "Combustible storage in / under fire-isolated stair",
+    match: [["storage", "stored", "combustible", "combustibles", "boxes", "rubbish", "furniture"], ["fire stair", "fire stairs", "stairwell", "stairwells", "stair", "stairs", "stairway"], ["beneath", "under", "underneath", "below", "within", "inside"]],
+    categories: ["2"],
+    wording: "Storage of combustible material is strictly prohibited within fire isolated stairwells, as per D2.8 of the BCA-1996.\n\nRemove all storage from fire stairwells.",
+  },
+  {
+    id: "EF-50",
+    measure: "Air Handling Systems",
+    issue: "No duct probe and no 003 lock on fire-mode fan",
+    match: [["duct probe", "duct probes", "duct detector", "duct detectors"], ["003", "003 lock", "lock"], ["no", "not", "missing", "without", "none", "not installed"]],
+    categories: ["6"],
+    wording: "An AHU forming part of a smoke hazard management system must be automatically shut down when an associated supply air duct probe detects smoke drawn into the fresh air intake, as per AS 1668.1 relating to purge systems.\n\nAs per AS1668.1, isolators for fans required in fire mode must be locked to prevent unauthorised isolation.\n\nEnsure duct probes and 003 locks are installed on all essential air handling units/isolators.",
+  },
+  {
+    id: "EF-51",
+    measure: "Portable Fire Extinguishers",
+    issue: "Extinguisher sign but no extinguisher",
+    match: [["sign", "signage"], ["no extinguisher", "extinguisher not provided", "extinguisher missing", "missing extinguisher"]],
+    categories: ["5.5"],
+    wording: "Install extinguisher.",
   },
 ];

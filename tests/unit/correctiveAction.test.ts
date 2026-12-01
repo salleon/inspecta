@@ -177,6 +177,23 @@ test("real report: 101 Miller St 2026", () => {
   for (const [note, category, want] of rows) assert.equal(id(note, category), want, note);
 });
 
+// A sixth finished report (Club Wyndham Sydney, 2026).
+test("real report: Club Wyndham Sydney 2026", () => {
+  const rows: [string, string, string | undefined][] = [
+    ["Combustible storage located beneath fire stair 3", "2.4", "EF-49"],
+    ["SPF 1 does not have a duct probe installed or 003 lock on its isolator", "6.1", "EF-50"],
+    ["EEL decal does not direct people on path of egress.", "3.1", "CI-31"],
+    // storage in a stair, not under or inside it: still the path of travel
+    ["Boxes stored in fire stair obstructing path of travel", "2.2", "CI-12"],
+    // only one of the two: its own entry
+    ["Duct probes could not be located on essential AHUs", "6.1", "EF-43"],
+    ["Fan isolator missing 003 lock", "6.1", "CI-61"],
+  ];
+  for (const [note, category, want] of rows) assert.equal(id(note, category), want, note);
+  // a sign with no extinguisher: offered, behind the missing-sign wording for now
+  assert.equal(suggestionFor("Extinguisher signage but no extinguisher provided", "5.5")?.alternative?.id, "EF-51");
+});
+
 test("unclear or uncommon notes stay blank", () => {
   for (const [note, c] of [["Cracked tile in bathroom", "13"], ["Door handle loose", "1.6"], ["Gap under fire door exceeds 10mm", "1.6"], ["", "1.6"]]) {
     assert.equal(id(note, c), undefined, note);
@@ -184,7 +201,7 @@ test("unclear or uncommon notes stay blank", () => {
 });
 
 test("every defect in the table has wording, match words and categories", () => {
-  assert.equal(COMMON_DEFECTS.length, 106);
+  assert.equal(COMMON_DEFECTS.length, 109);
   for (const d of COMMON_DEFECTS) {
     assert.ok(d.wording.trim(), d.id);
     assert.ok(d.match.length && d.match.every((g) => g.length), d.id);
