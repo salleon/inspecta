@@ -297,7 +297,7 @@ function fillSheet(ws: Worksheet, name: string, test: FlowTest, site: Pick<Site,
   // photos two across
   if (defects.length) {
     r++;
-    ws.getCell(r, first).value = "DEFECTS FOUND DURING TESTING";
+    ws.getCell(r, first).value = "NOTES DURING TESTING";
     ws.getCell(r, first).font = font({ size: 9, bold: true, color: { argb: NAVY } });
     r++;
     const colPx = widths.map((w) => w * 7 + 5);
@@ -317,7 +317,7 @@ function fillSheet(ws: Worksheet, name: string, test: FlowTest, site: Pick<Site,
       if (span[j] > 1) ws.mergeCells(r, start[j], r, start[j] + span[j] - 1);
       return ws.getCell(r, start[j]);
     };
-    const HEAD: Record<string, string> = { n: "#", risk: parts.includes("n") ? "Risk" : "# · Risk", defect: "Defect", place: "Level · location", photos: "Photos" };
+    const HEAD: Record<string, string> = { n: "#", risk: parts.includes("n") ? "Risk" : "# · Risk", defect: "Notes", place: "Level · location", photos: "Photos" };
     parts.forEach((k, j) => {
       const c = cell(j);
       c.value = HEAD[k];

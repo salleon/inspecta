@@ -99,7 +99,7 @@ test("kept out of the site's findings; on the page after the test in the preview
   const defectsPage = page.getByTestId("flow-defects-page");
   await defectsPage.waitFor({ state: "attached" });
   const text = await defectsPage.innerText();
-  assert.match(text, /Defects found during testing/);
+  assert.match(text, /Notes during testing/);
   assert.match(text, /Main isolating valve not locked open\s*Valve room/);
   assert.match(text, /No photo/, "the note has no photo");
   assert.match(text, /Pump room door closer missing/);
@@ -116,10 +116,10 @@ test("the Excel: the defects on the test's own sheet, after it, as the PDF", asy
   // every cell's text, rich text joined, row by row
   const rows = [];
   ws.eachRow((row) => rows.push(row.values.map((v) => (v && typeof v === "object" && "richText" in v ? v.richText.map((t) => t.text).join("") : String(v ?? ""))).join(" | ")));
-  const at = rows.findIndex((r) => r.includes("DEFECTS FOUND DURING TESTING"));
+  const at = rows.findIndex((r) => r.includes("NOTES DURING TESTING"));
   assert.ok(at > 0, "the defects heading");
   const after = rows.slice(at + 1).join("\n");
-  assert.match(after, /Defect/, "the table's headings");
+  assert.match(after, /Notes/, "the table's headings");
   assert.match(after, /Main isolating valve not locked open/);
   assert.match(after, /Valve room/);
   assert.match(after, /Pump room door closer missing/);
@@ -133,7 +133,7 @@ test("the PDF: the test, then its defects straight after it as finding cards", a
   const pdf = fs.readFileSync(file.path, "latin1");
   // on the test's own page when there's room, else the next
   assert.ok((pdf.match(/\/Type \/Page\b/g) ?? []).length <= 2);
-  assert.match(pdf, /DEFECTS FOUND DURING TESTING/);
+  assert.match(pdf, /NOTES DURING TESTING/);
 });
 
 test("deleting the flow test deletes its defects", async () => {

@@ -17,8 +17,8 @@ export interface StairPhotoItem {
   photos: Photo[];
 }
 
-// a flow test's, on the page after it
-export const DEFECTS_HEADING = "Defects found during testing";
+// a flow test's, on the page after it (headed as notes: most are confirmations, not faults)
+export const DEFECTS_HEADING = "Notes during testing";
 
 // its level and location, the level once if the location already says it
 function place(f: Finding) {

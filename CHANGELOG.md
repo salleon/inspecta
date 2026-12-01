@@ -7,6 +7,12 @@ the technical detail.
 
 ## 1 December 2026
 
+- **[Both] Flow tests: "Notes during testing", not "Defects".** The
+  findings printed after a flow test (PDF, Excel and preview) are now
+  headed "Notes during testing", and the Excel's Defect column is "Notes".
+  A note like "Gong operated" no longer reads as a fault. Each entry's
+  type (Note only, Critical and so on) still shows beside it.
+
 - **[Contractor] Site Inspections out with Send All and the simpler site
   inductions (still 1.1).** Android internal testing; no iPhone build.
 

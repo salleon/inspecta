@@ -6,7 +6,7 @@ import { chartModel, PRINT_DEMAND, printResults, printStrip, printSubtitle, prin
 import { numericDate } from "./dates";
 import { drawReportFooter, drawReportHeading } from "./reportHeading";
 import { listTestFindings } from "../db/db";
-import { photoItems } from "./stairPhotos";
+import { DEFECTS_HEADING, photoItems } from "./stairPhotos";
 
 // The flow tests as a PDF (the "Flow test report layout" design, Option B):
 // a page per test headed like the stair report ("Flow test · Sprinkler",
@@ -153,7 +153,7 @@ async function drawTest(doc: JsPDF, test: FlowTest, site: SiteInfo, logo: Logo, 
   const items = photoItems(await listTestFindings(test.siteId, test.id));
   if (items.length) {
     fit(13 + 60);
-    y = sectionTitle(doc, "Defects found during testing", y);
+    y = sectionTitle(doc, DEFECTS_HEADING, y);
     const { drawEntryCards } = await import("./siteReportPdf");
     y = await drawEntryCards(doc, items.map((i) => ({ finding: i.finding, photos: i.photos })), y, () => (y = newPage()));
   }
