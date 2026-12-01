@@ -7,6 +7,10 @@ the technical detail.
 
 ## 1 December 2026
 
+- **[EnFact] Out to coworkers with Send All on the export screen (still
+  Build 10.0).** Android to coworkers. iPhone builds now only start when
+  asked for.
+
 - **[Both] Send All on the export screen.** A new Send All button builds
   the PDF, the Excel and the photos zip and opens the share menu once with
   all three, so they go in one email or Teams message. With no photos it
