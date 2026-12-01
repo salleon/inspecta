@@ -186,7 +186,7 @@ const STEPS: Step[] = [
     title: "Send it",
     body: (
       <>
-        {b("Share PDF")}: the report. {b("Share Excel")}: the register. {b("Send Photos Only")}: a zip of the photos. Each opens your phone's share menu: email, OneDrive, Teams…
+        {b("Share PDF")}: the report. {b("Share Excel")}: the register. {b("Photos Only")}: a zip of the photos. {b("Send All")}: all three at once. Each opens your phone's share menu: email, OneDrive, Teams…
       </>
     ),
   },

@@ -41,6 +41,9 @@ import { numericDate } from "../lib/dates";
 // still gets its animation, counting smoothly up to 100%
 const MIN_LOADER_MS = 4000;
 
+// the share bar's four buttons (each sets its own colours)
+const shareBtn = { flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, textAlign: "center", padding: "15px 0", borderRadius: 12, fontSize: 14, fontWeight: 700 } as const;
+
 // Blob -> base64 (without the data: URL prefix), which is what
 // Filesystem.writeFile wants for a binary file.
 function blobToBase64(blob: Blob): Promise<string> {
@@ -55,8 +58,10 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-type ShareKind = "pdf" | "excel" | "photos";
-const SHARE_LABEL: Record<ShareKind, string> = { pdf: "PDF", excel: "Excel file", photos: "photos" };
+type FileKind = "pdf" | "excel" | "photos";
+// "all": Send All, the three files in one share
+type ShareKind = FileKind | "all";
+const SHARE_LABEL: Record<ShareKind, string> = { pdf: "PDF", excel: "Excel file", photos: "photos", all: "files" };
 
 interface FindingImages {
   finding: Finding;
@@ -161,7 +166,15 @@ export default function ExportPreview() {
   // Loading screen for both exports: 0–85% while photos are stamped and
   // added (nearly all the time), then building the file, then handing it to
   // the share menu
-  const [exportProgress, setExportProgress] = useState<{ percent: number; step: string } | null>(null);
+  const [exportProgress, setRawProgress] = useState<{ percent: number; step: string } | null>(null);
+  // Send All: the file being built, and its part of the loading screen
+  // (each file's own 0–100% is fitted into it, its step marked "2 of 3")
+  const [building, setBuilding] = useState<FileKind | null>(null);
+  const stageRef = useRef<{ from: number; span: number; label: string } | null>(null);
+  const setExportProgress = (p: { percent: number; step: string } | null) => {
+    const s = stageRef.current;
+    setRawProgress(p && s ? { percent: s.from + (s.span * p.percent) / 100, step: `${s.label} · ${p.step}` } : p);
+  };
   // when the current export started (performance.now()), for the loading screen's minimum time
   const shareStartRef = useRef(0);
   // ESR categories: before a PDF / Excel export with
@@ -488,40 +501,43 @@ export default function ExportPreview() {
     setAllItems((prev) => prev.map((i) => (i.finding.id === finding.id ? { ...i, finding: { ...i.finding, esrCategory: code } } : i)));
   }
 
-  // Builds the PDF, Excel file or photos zip and hands it to the native
-  // share sheet (or a download, on desktop web).
+  // Builds the PDF, Excel file or photos zip — or all three for Send All —
+  // and hands them to the native share sheet in one go (or downloads them,
+  // on desktop web).
   async function handleShare(kind: ShareKind) {
     shareStartRef.current = performance.now();
     setSharing(kind);
     setExportProgress({ percent: 0, step: "Getting ready…" });
+    // Send All: the photos zip only when there are photos
+    const kinds: FileKind[] = kind === "all" ? (countPhotos(items) ? ["pdf", "excel", "photos"] : ["pdf", "excel"]) : [kind];
     const photoIds = items.flatMap((i) => i.photos.map((p) => p.id));
-    const timer = startExportTimer(kind === "pdf" ? "PDF" : kind === "excel" ? "Excel" : "Photos zip", photoIds.length, await countExportCopies(photoIds));
-    let photosTimed = false;
-    const photoProgress = (done: number, total: number, upTo = 85) => {
-      setExportProgress({ percent: total ? (upTo * done) / total : 0, step: `Adding photos: ${done} of ${total}` });
-      if (done === total && !photosTimed) {
-        photosTimed = true;
-        timer.mark("photos");
-      }
-    };
+    const timer = startExportTimer(kind === "pdf" ? "PDF" : kind === "excel" ? "Excel" : kind === "photos" ? "Photos zip" : "All", photoIds.length, await countExportCopies(photoIds));
     const native = Capacitor.isNativePlatform();
     const inspectorName = getInspectorName();
     const title = report ? `${site?.name ?? "Inspection"} - ${report.name}` : reportTitle(site?.name, inspectorName);
     // a customised report's files are named after it too
     const fileSite = report ? `${site?.name ?? "Inspection"} ${report.name}` : site?.name;
-    try {
-      let filename: string;
+
+    // one file: its name, and the file itself (web) or its cached copy (phone)
+    async function buildFile(k: FileKind) {
+      let photosTimed = false;
+      const photoProgress = (done: number, total: number, upTo = 85) => {
+        setExportProgress({ percent: total ? (upTo * done) / total : 0, step: `Adding photos: ${done} of ${total}` });
+        if (done === total && !photosTimed) {
+          photosTimed = true;
+          timer.mark("photos");
+        }
+      };
       let numbered: ReturnType<typeof numberedExport>;
       let blob: Blob | null = null; // web: the file to share / download
       let uri: string | null = null; // Android: the file written to the cache
-      if (kind === "photos") {
+      if (k === "photos") {
         // streamed straight into the file one photo at a time — never
         // held in memory as a whole
         numbered = numberedExport(photosZipName(fileSite));
-        filename = numbered.name;
         const onPhoto = (done: number, total: number) => photoProgress(done, total, 95);
         if (native) {
-          const out = new CacheFileWriter(filename);
+          const out = new CacheFileWriter(numbered.name);
           await writePhotosZip(items, fileSite, (b) => out.write(b), onPhoto);
           uri = await out.close();
           timer.mark("saving");
@@ -531,9 +547,8 @@ export default function ExportPreview() {
           blob = new Blob(parts as BlobPart[], { type: "application/zip" });
         }
       } else {
-        numbered = numberedExport(reportFilename(fileSite, inspectorName, kind === "pdf" ? "pdf" : "xlsx"));
-        filename = numbered.name;
-        if (kind === "pdf") {
+        numbered = numberedExport(reportFilename(fileSite, inspectorName, k === "pdf" ? "pdf" : "xlsx"));
+        if (k === "pdf") {
           blob = await buildPdf(photoProgress);
         } else {
           const { buildFindingsWorkbook, buildProjectWorkbook } = await import("../lib/excelExport");
@@ -548,12 +563,24 @@ export default function ExportPreview() {
           blob = site?.kind === "project" ? await buildProjectWorkbook(items, onProgress, flow, heading) : await buildFindingsWorkbook(items, inspectionMs, onProgress, flow, heading);
         }
         timer.mark("building");
-        setExportProgress({ percent: 97, step: "Opening share menu…" });
+        setExportProgress({ percent: 97, step: kinds.length > 1 ? "Saving…" : "Opening share menu…" });
         if (native) {
-          uri = await writeBlobToCache(blob, filename);
+          uri = await writeBlobToCache(blob, numbered.name);
           timer.mark("saving");
         }
       }
+      return { numbered, blob, uri };
+    }
+
+    try {
+      const files: Awaited<ReturnType<typeof buildFile>>[] = [];
+      for (const [i, k] of kinds.entries()) {
+        // Send All: each file gets its share of the loading screen, "1 of 3" and so on
+        stageRef.current = kinds.length > 1 ? { from: (100 * i) / kinds.length, span: 100 / kinds.length, label: `${i + 1} of ${kinds.length}` } : null;
+        setBuilding(k);
+        files.push(await buildFile(k));
+      }
+      stageRef.current = null;
       timer.finish();
       // the loading screen stays up at least MIN_LOADER_MS, the percentage
       // running smoothly on to 100 meanwhile (see ProgressOverlay)
@@ -562,27 +589,30 @@ export default function ExportPreview() {
       if (left > 0) await new Promise((r) => setTimeout(r, left));
       setExportProgress(null); // the share menu takes over from here
 
-      if (uri) {
+      const uris = files.flatMap((f) => (f.uri ? [f.uri] : []));
+      if (uris.length) {
         // navigator.share() doesn't work for files inside an Android
-        // WebView, so hand the native share sheet the cached file's URI
-        await Share.share({ title, url: uri });
-      } else if (blob) {
+        // WebView, so hand the native share sheet the cached files' URIs
+        await Share.share(uris.length === 1 ? { title, url: uris[0] } : { title, files: uris });
+      } else {
         // plain web fallback (e.g. previewing in a desktop browser)
-        const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title });
+        const webFiles = files.flatMap((f) => (f.blob ? [new File([f.blob], f.numbered.name, { type: f.blob.type || "application/octet-stream" })] : []));
+        if (navigator.canShare && navigator.canShare({ files: webFiles })) {
+          await navigator.share({ files: webFiles, title });
         } else {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
+          for (const file of webFiles) {
+            const url = URL.createObjectURL(file);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = file.name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          }
         }
       }
-      numbered.shared();
+      for (const f of files) f.numbered.shared();
     } catch (err) {
       // a genuine failure (not the user cancelling the share sheet) —
       // surface it instead of silently doing nothing
@@ -591,11 +621,12 @@ export default function ExportPreview() {
         say(`Couldn't share the ${SHARE_LABEL[kind]}`);
       }
     } finally {
+      stageRef.current = null;
       setSharing(null);
+      setBuilding(null);
       setExportProgress(null);
     }
   }
-
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", position: "relative" }}>
@@ -688,31 +719,41 @@ export default function ExportPreview() {
 
       {/* share bar */}
       <div data-tour="share-bar" style={{ flexShrink: 0, padding: "12px 16px calc(28px + var(--sa-bottom))", borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 10 }}>
-        {/* every photo at full resolution, stamped, zipped in a folder
-            named after the site (see lib/photosZip) */}
-        <button
-          onClick={() => void requestShare("photos")}
-          disabled={loading || sharing !== null || countPhotos(items) === 0}
-          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", padding: "12px 0", borderRadius: 12, background: "none", border: "1px dashed var(--border-strong)", fontSize: 14, fontWeight: 700, color: "var(--text)" }}
-        >
-          <IconShare size={16} />
-          Send Photos Only
-        </button>
+        {/* each button its own gentle colour; Send All is the solid one */}
+        <div style={{ display: "flex", gap: 10 }}>
+          {/* every photo at full resolution, stamped, zipped in a folder
+              named after the site (see lib/photosZip) */}
+          <button
+            onClick={() => void requestShare("photos")}
+            disabled={loading || sharing !== null || countPhotos(items) === 0}
+            style={{ ...shareBtn, padding: "12px 0", background: "rgba(96, 165, 250, .12)", border: "1px solid rgba(96, 165, 250, .5)", color: "#93c5fd" }}
+          >
+            <IconShare size={16} />
+            Photos Only
+          </button>
+          {/* the PDF, the Excel and the photos zip in one share */}
+          <button
+            onClick={() => void requestShare("all")}
+            disabled={loading || sharing !== null || items.length === 0 || !site}
+            style={{ ...shareBtn, padding: "12px 0", background: "var(--accent)", border: "none", fontWeight: 800, color: "var(--accent-text)" }}
+          >
+            <IconShare size={16} />
+            {sharing === "all" ? "Preparing…" : "Send All"}
+          </button>
+        </div>
         <div style={{ display: "flex", gap: 10 }}>
           <button
             onClick={() => void requestShare("pdf")}
             disabled={loading || sharing !== null || items.length === 0}
-            style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, textAlign: "center", padding: "15px 0", borderRadius: 12, background: "var(--panel)", border: "1px solid var(--border)", fontSize: 14, fontWeight: 700, color: "var(--text)" }}
+            style={{ ...shareBtn, background: "rgba(251, 170, 90, .13)", border: "1px solid rgba(251, 170, 90, .5)", color: "#fbbf86" }}
           >
             <IconShare size={16} />
             {sharing === "pdf" ? "Preparing…" : "Share PDF"}
           </button>
-          {/* the main one: the Excel register is what gets worked on */}
           <button
             onClick={() => void requestShare("excel")}
             disabled={loading || sharing !== null || items.length === 0 || !site}
-            className="glow-sweep"
-            style={{ position: "relative", flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, textAlign: "center", padding: "15px 0", borderRadius: 12, background: "var(--accent)", border: "none", fontSize: 14, fontWeight: 800, color: "var(--accent-text)", overflow: "hidden" }}
+            style={{ ...shareBtn, fontWeight: 800, background: "rgba(110, 210, 130, .13)", border: "1px solid rgba(110, 210, 130, .5)", color: "#9be3ac" }}
           >
             <IconShare size={16} />
             {sharing === "excel" ? "Preparing…" : "Share Excel"}
@@ -804,9 +845,9 @@ export default function ExportPreview() {
       {exportProgress && sharing && (
         <ProgressOverlay
           percent={exportProgress.percent}
-          title={sharing === "pdf" ? "Preparing PDF" : sharing === "excel" ? "Preparing Excel" : "Preparing photos"}
+          title={sharing === "all" ? "Preparing files" : sharing === "pdf" ? "Preparing PDF" : sharing === "excel" ? "Preparing Excel" : "Preparing photos"}
           step={exportProgress.step}
-          art={sharing === "pdf" ? "conveyor" : sharing === "excel" ? "sheet" : "zip"}
+          art={(building ?? sharing) === "pdf" ? "conveyor" : (building ?? sharing) === "excel" ? "sheet" : "zip"}
           startedAt={shareStartRef.current}
           minMs={MIN_LOADER_MS}
         />

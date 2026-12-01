@@ -5,6 +5,15 @@ matches a commit on the `test` branch (called `advanced_controls` until
 29 September 2026) or `main`; the commit itself has
 the technical detail.
 
+## 1 December 2026
+
+- **[Both] Send All on the export screen.** A new Send All button builds
+  the PDF, the Excel and the photos zip and opens the share menu once with
+  all three, so they go in one email or Teams message. With no photos it
+  sends the two reports. Each share button now has its own colour: blue
+  for Photos Only, orange for the PDF, green for the Excel and teal for
+  Send All. "Send Photos Only" is now "Photos Only".
+
 ## 30 November 2026
 
 - **[EnFact] Out to coworkers with the simpler site inductions (still

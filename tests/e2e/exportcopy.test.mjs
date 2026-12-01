@@ -67,11 +67,28 @@ test("the Excel photo comes from a 1200 px copy, which is kept", async () => {
 });
 
 test("the photos zip still has the full-resolution original", async () => {
-  const zip = await download(page, () => page.click("text=Send Photos Only"));
+  const zip = await download(page, () => page.click("text=Photos Only"));
   const files = await JSZip.loadAsync(fs.readFileSync(zip.path));
   const jpgs = Object.values(files.files).filter((f) => f.name.endsWith(".jpg"));
   assert.equal(jpgs.length, 1);
   assert.deepEqual(jpegSize(await jpgs[0].async("nodebuffer")), [4000, 3000]);
+});
+
+test("Send All: the PDF, the Excel and the photos zip, from one tap", async () => {
+  const names = [];
+  const seen = new Promise((resolve) =>
+    page.on("download", async (d) => {
+      names.push(d.suggestedFilename());
+      if (names.length === 3) resolve();
+    }),
+  );
+  await page.click("text=Send All");
+  assert.equal(await page.locator("text=Preparing files").count(), 1);
+  await seen;
+  page.removeAllListeners("download");
+  assert.deepEqual(names.map((n) => n.slice(n.lastIndexOf("."))).sort(), [".pdf", ".xlsx", ".zip"]);
+  // numbered as a second export of each file, after the ones above
+  assert.ok(names.some((n) => n.endsWith(" (1).xlsx")), names.join(", "));
 });
 
 test("photos from before the update get their copies in the background, without opening the export", async () => {

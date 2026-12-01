@@ -4,7 +4,7 @@ import { ZipWriter } from "./zip";
 import { shownBlob } from "./markup";
 import { withMarked } from "../db/db";
 
-// "Send Photos Only": every photo on the site at full camera resolution,
+// "Photos Only": every photo on the site at full camera resolution,
 // with the same time/date stamp as the reports, in one zip whose only
 // content is a folder named after the site. Extracting it on the laptop
 // gives e.g.
