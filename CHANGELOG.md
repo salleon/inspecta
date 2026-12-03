@@ -5,6 +5,15 @@ matches a commit on the `test` branch (called `advanced_controls` until
 29 September 2026) or `main`; the commit itself has
 the technical detail.
 
+## 3 December 2026
+
+- **[Both] "EEL out" gets the exit sign corrective action again.** A note
+  like "Eel out" or "Exit sign out" now pre-fills "exit signs must be
+  permanently illuminated… repair / replace failed exit sign" in the Excel,
+  including when filed under 4 Emergency Lighting, where EEL notes usually
+  go. Under Emergency Lighting the note has to mention EEL or the exit
+  sign, so "Emergency light out" is left blank.
+
 ## 1 December 2026
 
 - **[Both] More corrective actions learnt from the Club Wyndham Sydney

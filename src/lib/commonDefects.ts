@@ -9,7 +9,8 @@
 // must be found in the note (any one word or phrase from each), each by
 // different words. subjectFromCategory: the first group only names the
 // subject (door, sprinkler, exit sign...), which the ESR category already
-// says, so it needn't be in the note. unless: any of these in the note rules
+// says, so it needn't be in the note (a list: only under those categories,
+// where the category alone names that subject). unless: any of these in the note rules
 // the defect out. The EF- entries are not in the spreadsheet: EF-01 was
 // supplied by EnFact after testing, the rest are taken from the wording in
 // EnFact's finished reports (Strawberry Hills Hotel, 2026; EF-20 on from
@@ -22,7 +23,7 @@ export interface CommonDefect {
   issue: string;
   match: string[][];
   categories: string[];
-  subjectFromCategory?: boolean;
+  subjectFromCategory?: boolean | string[];
   unless?: string[];
   wording: string;
 }
@@ -293,10 +294,12 @@ export const COMMON_DEFECTS: CommonDefect[] = [
     id: "CI-30",
     measure: "Exit & Emergency Lighting (EEL)",
     issue: "\"EXIT\" sign not illuminated",
-    match: [["exit sign", "exit light", "eel", "exit"], ["not illuminated", "not lit", "unlit", "not working", "faulty", "failed", "dim", "dark", "off", "not operat", "blown", "fault", "not functional", "not functioning", "failed to operate"]],
-    categories: ["3.1"],
-    subjectFromCategory: true,
-    unless: ["lack", "indicate", "towards", "direction"],
+    match: [["exit sign", "exit light", "eel", "exit"], ["not illuminated", "not lit", "unlit", "not working", "faulty", "failed", "dim", "dark", "off", "not operat", "blown", "fault", "not functional", "not functioning", "failed to operate", "out", "not on"]],
+    // also under 4 Emergency Lighting, where "EEL" notes are filed; there
+    // the note must name the exit sign itself
+    categories: ["3.1", "4"],
+    subjectFromCategory: ["3.1"],
+    unless: ["lack", "indicate", "towards", "direction", "way out", "fit out", "fitout"],
     wording: "As per AS 2293, exit signs must be permanently illuminated.\n\nRepair / replace failed exit sign.",
   },
   {
