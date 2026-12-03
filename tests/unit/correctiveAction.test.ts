@@ -218,6 +218,62 @@ test("real report: Club Wyndham Sydney 2026", () => {
   assert.deepEqual([plan?.defect.id, plan?.alternative?.id, plan?.confidence], ["CI-44", undefined, "High"]);
 });
 
+// Two more finished reports (4 Cornwallis St and Coles Brighton Le Sands, 2027).
+test("real reports: 4 Cornwallis St and Coles Brighton Le Sands 2027", () => {
+  const two = (note: string, category: string) => {
+    const s = suggestionFor(note, category);
+    return [s?.defect.id, s?.alternative?.id];
+  };
+  const rows: [string, string, string | undefined][] = [
+    // Cornwallis St
+    ["Non fire sealed switch room. Appears to house essential equipment (eg Sprinkler Booster Pump). Penetrations must be sealed.", "1.4", "EF-52"],
+    ["Non compliant Sprinkler Block Plan installed and max boost pressure signage not installed.", "5.1", "EF-53"],
+    ["Annual flow test cannot be undertaken at most disadvantage hydrant point", "5.2", "EF-54"],
+    ["Sprinkler booster not fitted with Stortz Fittings.", "5.6", "EF-56"],
+    ["Sprinkler recessed into ceiling and escutcheon plate missing.", "5.6", "EF-57"],
+    ["Multiple escutcheon plates missing or dropped throughout level 1, risk of disrupted sprinkler spray patterns.", "5.6", "EF-58"],
+    ["Emergency exit sign acting as obstruction to sprinkler head spray pattern.", "5.6", "EF-59"],
+    ["Stairs have no sprinkler coverage beneath them.", "5.6", "EF-60"],
+    ["All AHU's are able to be manually controlled in fire mode via the VSD.", "6.3.2", "CI-59"],
+    ["Sound Pressure Level testing required by AS1851 annually", "8.1", "EF-61"],
+    ["Provide evidence of 5 yearly Sound Pressure Level test results.", "8.2", "EF-12"],
+    // Coles Brighton Le Sands
+    ["Fire collar is incorrectly fixed to the roof. Retrofit Promat fire collar appears to be installed upside down", "1.4", "EF-62"],
+    ["Fire rated collar appears to be incorrectly installed", "1.4", "EF-62"],
+    ["Significant penetrations through fire wall not sealed.", "1.4", "EF-63"],
+    ["No passive fire protection on service penetrations through fire wall.", "1.4", "CI-01"],
+    ["Fire door has sustained damage from stock trolleys.", "1.6", "EF-64"],
+    // fire doors filed under 2.5 (latches and closers)
+    ["Fire door is getting stuck when opened, and failing to close/latch.", "2.5", "CI-06"],
+    ["Fire Door does not self close and latch", "2.5", "CI-06"],
+    ["Fire Doors being held open with door chock in violation of fire door signage.", "2.5", "CI-02"],
+    ["Missing signage at goods lift concerning use of lifts in event of fire", "3.2", "EF-65"],
+    ["Portable extinguisher not located on its mounting hook, beneath the extinguisher location signage.", "5.5", "CI-46"],
+    ["No escutcheon plate installed with this sprinkler head", "5.6", "EF-40"],
+    ["Escutcheon plate has dropped through ceiling, presenting as a possible obstruction to sprinkler spray pattern.", "5.6", "EF-40"],
+    ["Fire Damper rails have not been maintained. Damper currently closes properly, but this should be regularly maintained and cleaned", "6.3.4", "EF-66"],
+    // under 2.5 the note has to say it's a door
+    ["Held open with a chock", "2.5", undefined],
+    // a sprinkler booster Storz note under 5.1 keeps the hydrant wording, as the Turramurra report had it
+    ["Sprinkler booster points has no stortz installed", "5.1", "CI-40"],
+    // one unsealed penetration: the BCA wording, not "engage a specialist to survey"
+    ["Pipe penetration through wall unsealed", "1.4", "CI-01"],
+    // storage under a stair isn't a missing sprinkler
+    ["Storage under stairs within 500mm of sprinkler", "5.6", "CI-49"],
+    // a 5 yearly SPL note isn't the annual one
+    ["5 yearly SPL testing required", "8.2", "EF-12"],
+  ];
+  for (const [note, category, want] of rows) assert.equal(id(note, category), want, note);
+  // handle clearance: the earlier report's wording first, the Cornwallis wording as option 2
+  assert.deepEqual(two("Hydrant requires 100mm clearance around handle.", "5.2"), ["EF-30", "EF-55"]);
+  // nylon fixings: only the nylon wording; a collar just "incorrectly installed" no longer claims nylon
+  assert.deepEqual(two("Plastic fasteners on fire collars", "1.4"), ["EF-21", undefined]);
+  // an escutcheon fault no longer brings up "area not sprinkler protected" or "spray obstructed"
+  for (const wrong of ["CI-56", "CI-57"]) {
+    assert.ok(!two("Multiple escutcheon plates missing or dropped throughout level 1", "5.6").includes(wrong), wrong);
+  }
+});
+
 test("unclear or uncommon notes stay blank", () => {
   for (const [note, c] of [["Cracked tile in bathroom", "13"], ["Door handle loose", "1.6"], ["Gap under fire door exceeds 10mm", "1.6"], ["", "1.6"]]) {
     assert.equal(id(note, c), undefined, note);
@@ -225,7 +281,7 @@ test("unclear or uncommon notes stay blank", () => {
 });
 
 test("every defect in the table has wording, match words and categories", () => {
-  assert.equal(COMMON_DEFECTS.length, 109);
+  assert.equal(COMMON_DEFECTS.length, 124);
   for (const d of COMMON_DEFECTS) {
     assert.ok(d.wording.trim(), d.id);
     assert.ok(d.match.length && d.match.every((g) => g.length), d.id);

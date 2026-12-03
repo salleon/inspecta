@@ -7,6 +7,26 @@ the technical detail.
 
 ## 3 December 2026
 
+- **[Both] More corrective actions learnt from the 4 Cornwallis St and
+  Coles Brighton Le Sands reports.** The Excel now suggests wording for 15
+  more defects: a switch room with emergency equipment that isn't fire
+  sealed, a non-compliant sprinkler block plan with no max boost pressure
+  sign, a hydrant flow test that couldn't be done at the most
+  disadvantaged hydrant, a second wording for landing valve handle
+  clearance, a sprinkler booster without Storz fittings, a recessed
+  sprinkler with no escutcheon plate, escutcheon plates missing in many
+  places, a sign or light in a sprinkler's spray, no sprinklers under
+  stairs, annual sound pressure level testing, a fire collar installed
+  incorrectly, many unsealed penetrations, a damaged fire door, no lift
+  warning sign, and dirty fire damper rails. Notes that used to be left
+  blank now get the right wording: "AHUs can be manually controlled via
+  the VSD", "No passive fire protection on penetrations", "No escutcheon
+  plate installed", "Hydrant requires 100mm clearance around handle", an
+  extinguisher off its hook, and fire doors chocked open or not latching
+  when filed under 2.5. Escutcheon notes no longer get the "area not
+  sprinkler protected" or "spray obstructed" wording, and a collar that's
+  just "incorrectly installed" no longer gets the nylon fasteners wording.
+
 - **[Both] Obstructed path of travel: BCA D1.6 wording.** A note like
   "Path of travel completely obstructed" now pre-fills the same corrective
   action as a too-narrow path ("As per BCA D1.6, paths of travel must be

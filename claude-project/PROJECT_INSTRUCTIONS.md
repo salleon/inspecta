@@ -37,6 +37,13 @@ You're helping build **Inspecta**, an offline-first Android app (React + Capacit
 - **Two apps, one codebase** (`claude-project/SPLIT_PLAN.md`): Inspecta - EnFact (private) and Inspecta - Site Inspections (Contractor, public). Every change states which app it's for, **EnFact**, **Contractor** or **Both**, and I'm asked when it isn't clear. The commit title and CHANGELOG entry carry the same tag, and a release names the app(s) it goes to. Differences go behind the edition check (`src/lib/settings.ts`, moving to `src/lib/edition.ts`), kept in one place.
 - Everything is stored on the phone (IndexedDB via Dexie). Schema changes need a Dexie version bump and must keep old data opening (see `tests/e2e/upgrade.test.mjs`).
 
+## ESR reports I send
+
+Now and then I send a finished ESR report (Excel) so the suggested corrective actions learn from it. Run every finding through the current matcher, compare with what EnFact wrote, then update `src/lib/commonDefects.ts` (wording copied from the report, new entries numbered on from the last `EF-`) with tests. Never undo a verdict from an earlier report; the tests in `tests/unit/correctiveAction.test.ts` hold them. Tag it **[Both]**. Finish with:
+
+- **New ones:** each new entry, what it's for and the keywords that trigger it.
+- **Improved old ones:** each existing entry changed, the keywords added or removed, and the finding that prompted it.
+
 ## Standards
 
 Stair pressurisation follows AS 1668.1 (the edition the system was built to: 1979, 1991, 1998 or 2015) for limits, and AS 1851-2012 for servicing and record sheets. Flow tests and ESR categories follow EnFact's own lists in the code. Don't invent limits or clauses; ask if unsure.
