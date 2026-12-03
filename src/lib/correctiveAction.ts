@@ -91,7 +91,9 @@ function score(p: Prepared, note: Tokens, category: string): Match | null {
   let fromNote = 0;
   for (const [i, group] of p.groups.entries()) {
     const found = group.flatMap((phrase) => spans(note, phrase));
-    if (i === 0 && p.defect.subjectFromCategory && !found.length) {
+    const subject = p.defect.subjectFromCategory;
+    const fromCategory = Array.isArray(subject) ? subject.some((c) => category === c || category.startsWith(c + ".")) : subject;
+    if (i === 0 && fromCategory && !found.length) {
       options.push([]);
       continue;
     }

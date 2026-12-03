@@ -27,6 +27,17 @@ test("common notes under their category find their defect", () => {
   for (const [note, category, want] of cases) assert.equal(id(note, category), want, note);
 });
 
+test("EEL out, filed under Emergency Lighting, gets the exit sign wording", () => {
+  assert.equal(id("Eel out", "4.1"), "CI-30");
+  assert.equal(id("Eel out", "4"), "CI-30");
+  assert.equal(id("Exit sign out", "4"), "CI-30");
+  assert.equal(id("Exit light not on", "3.1"), "CI-30");
+  // under 4 the note must name the exit sign: an emergency light is not one
+  assert.equal(id("Emergency light out", "4"), undefined);
+  assert.equal(id("Light out", "4"), undefined);
+  assert.equal(id("Exit way out blocked", "4"), undefined);
+});
+
 test("no ESR category, or the wrong one: nothing", () => {
   assert.equal(id("Fire door held open with a wedge"), undefined);
   assert.equal(id("Fire door held open with a wedge", "5.6"), undefined);
