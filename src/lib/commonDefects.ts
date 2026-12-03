@@ -140,7 +140,8 @@ export const COMMON_DEFECTS: CommonDefect[] = [
     match: [["obstruct", "obstructed", "obstruction", "blocked", "blocking", "clutter", "cluttered", "stored", "storage", "rubbish", "furniture", "bins", "boxes", "pallet", "items"], ["path", "pot", "egress", "exit", "corridor", "stair", "stairwell", "passageway", "walkway", "travel", "landing", "hallway", "hall"]],
     categories: ["2"],
     unless: ["block plan", "sprinkler", "hose", "hydrant", "booster", "extinguisher", "sign", "riser", "damper", "detector", "fire control", "blanket", "button"],
-    wording: "As per EP&A Regulation 2021 cl 109, nothing may obstruct the free passage of persons in a fire exit area.\n\nRemove obstruction.",
+    // the owner's choice: the same wording as CI-15, not EP&A cl 109
+    wording: "As per BCA D1.6, paths of travel must be at least 1m wide and 2m high (1980mm at doorways).\n\nClear or rectify the path of travel to achieve minimum dimensions.",
   },
   {
     id: "CI-13",

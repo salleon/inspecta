@@ -125,8 +125,10 @@ export function suggestionFor(note: string, esrCategory?: string): Suggestion | 
   }
   if (!matches.length) return undefined;
   matches.sort((a, b) => b.m.score - a.m.score);
-  // a tie keeps the table's order
-  const [best, next] = matches;
+  // a tie keeps the table's order; a runner-up with the same wording is no
+  // alternative
+  const [best] = matches;
+  const next = matches.slice(1).find((m) => m.defect.wording !== best.defect.wording);
   const confidence: Confidence =
     best.m.fromNote <= 1 ? "Low" : !BROAD_SECTIONS.has(category) && !next ? "High" : "Medium";
   return { defect: best.defect, confidence, alternative: next?.defect };

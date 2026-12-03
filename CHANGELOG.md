@@ -7,6 +7,13 @@ the technical detail.
 
 ## 3 December 2026
 
+- **[Both] Obstructed path of travel: BCA D1.6 wording.** A note like
+  "Path of travel completely obstructed" now pre-fills the same corrective
+  action as a too-narrow path ("As per BCA D1.6, paths of travel must be
+  at least 1m wide and 2m high… Clear or rectify the path of travel"),
+  instead of the EP&A Regulation cl 109 wording. A note matching both
+  gets it once, not as two options.
+
 - **[Both] "EEL out" gets the exit sign corrective action again.** A note
   like "Eel out" or "Exit sign out" now pre-fills "exit signs must be
   permanently illuminated… repair / replace failed exit sign" in the Excel,

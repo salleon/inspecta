@@ -38,6 +38,15 @@ test("EEL out, filed under Emergency Lighting, gets the exit sign wording", () =
   assert.equal(id("Exit way out blocked", "4"), undefined);
 });
 
+test("obstructed path of travel: the BCA D1.6 wording, not EP&A cl 109, and never twice", () => {
+  for (const note of ["Path of travel completely obstructed", "Path of travel obstructed, not 1m wide"]) {
+    const s = suggestionFor(note, "2.4");
+    assert.match(s?.defect.wording ?? "", /^As per BCA D1\.6, paths of travel must be at least 1m wide/, note);
+    assert.equal(s?.alternative, undefined, note);
+  }
+  assert.ok(!COMMON_DEFECTS.some((d) => d.wording.includes("cl 109")));
+});
+
 test("no ESR category, or the wrong one: nothing", () => {
   assert.equal(id("Fire door held open with a wedge"), undefined);
   assert.equal(id("Fire door held open with a wedge", "5.6"), undefined);
