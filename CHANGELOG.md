@@ -7,6 +7,10 @@ the technical detail.
 
 ## 11 December 2026
 
+- **[EnFact] Out to coworkers with the OneDrive fix (still Build 10.0).**
+  Android to coworkers. Also takes the corrective action wording from
+  3 December.
+
 - **[Both] Sharing to OneDrive no longer leaves the app black.** Sharing a
   PDF, the photos zip or Send All to OneDrive could leave Inspecta black
   and stuck. A big export left the app using a lot of memory, so Android
