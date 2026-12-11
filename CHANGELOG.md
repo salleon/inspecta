@@ -5,6 +5,16 @@ matches a commit on the `test` branch (called `advanced_controls` until
 29 September 2026) or `main`; the commit itself has
 the technical detail.
 
+## 11 December 2026
+
+- **[Both] Sharing to OneDrive no longer leaves the app black.** Sharing a
+  PDF, the photos zip or Send All to OneDrive could leave Inspecta black
+  and stuck. A big export left the app using a lot of memory, so Android
+  shut down its screen while OneDrive was open. The app now frees that
+  memory before the share menu opens. If Android still shuts the screen
+  down, the app starts it again instead of staying black. Nothing is lost,
+  because everything is saved on the phone.
+
 ## 3 December 2026
 
 - **[Both] More corrective actions learnt from the 4 Cornwallis St and

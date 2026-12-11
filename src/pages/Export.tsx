@@ -569,7 +569,11 @@ export default function ExportPreview() {
           timer.mark("saving");
         }
       }
-      return { numbered, blob, uri };
+      // on the phone the file is in the cache now: let its in-memory copy
+      // go, so it isn't held while the share menu and the app picked from
+      // it (OneDrive) are open — Android may otherwise shut down the page
+      // to free memory
+      return { numbered, blob: uri ? null : blob, uri };
     }
 
     try {
