@@ -185,6 +185,9 @@ test("back up, wipe, restore: everything comes back identical", async () => {
 test("restoring the same backup again adds nothing and overwrites nothing", async () => {
   const before = await snapshot();
   await pickRestore(backupPath);
+  // the backup is read in the background: wait for its message (a slow
+  // runner can take longer than pickRestore's half second)
+  await page.locator("text=Every site in this backup is already on this phone").waitFor({ timeout: 10000 });
   assert.equal(await page.locator("text=Every site in this backup is already on this phone").count(), 1);
   assert.equal(await page.getByRole("button", { name: "Cancel" }).count(), 0);
   await page.getByRole("button", { name: "OK", exact: true }).click();
