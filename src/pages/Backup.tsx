@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
-import { Share } from "@capacitor/share";
+import { shareFiles } from "../lib/shareFiles";
 import RoundIconButton from "../components/RoundIconButton";
 import { IconCheck, IconChevronLeft } from "../components/Icons";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -103,7 +103,7 @@ export default function Backup() {
         startedAt = await writeBackup(ids, kind, (b) => out.write(b), onPhoto);
         const uri = await out.close();
         setProgress(null);
-        await Share.share({ title: "Inspecta backup", url: uri });
+        await shareFiles("Inspecta backup", [uri]);
       } else {
         const parts: Uint8Array[] = [];
         startedAt = await writeBackup(ids, kind, async (b) => void parts.push(b), onPhoto);

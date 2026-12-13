@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
         // the app's own plugins, registered before the bridge starts
         registerPlugin(GalleryPlugin.class);
         registerPlugin(NativeCameraPlugin.class);
+        registerPlugin(ShareWindowPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Android can shut down the page's renderer to free memory while

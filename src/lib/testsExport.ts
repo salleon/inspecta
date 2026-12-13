@@ -1,4 +1,4 @@
-import { Share } from "@capacitor/share";
+import { shareFiles } from "./shareFiles";
 import { Capacitor } from "@capacitor/core";
 import type { FfcpTest, FlowTest, Site, SpfSystem, StairTest } from "../db/types";
 import { writeBlobToCache } from "./cacheFile";
@@ -110,7 +110,7 @@ export async function exportTests(
     const uris: string[] = [];
     for (const f of files) uris.push(await writeBlobToCache(f.blob, f.name));
     onStep(100, "Finishing up…");
-    await Share.share(uris.length === 1 ? { title, url: uris[0] } : { title, files: uris });
+    await shareFiles(title, uris);
   } else {
     onStep(100, "Finishing up…");
     const list = files.map((f) => new File([f.blob], f.name, { type: f.blob.type }));

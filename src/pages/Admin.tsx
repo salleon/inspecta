@@ -2,6 +2,7 @@ import { say } from "../components/Message";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Share } from "@capacitor/share";
+import { shareFiles } from "../lib/shareFiles";
 import { Capacitor } from "@capacitor/core";
 import RoundIconButton from "../components/RoundIconButton";
 import { describeTimings, lastExportTimings } from "../lib/exportTimings";
@@ -123,7 +124,7 @@ async function shareBlob(blob: Blob, name: string, title: string) {
   const filename = numbered.name;
   if (Capacitor.isNativePlatform()) {
     const uri = await writeBlobToCache(blob, filename);
-    await Share.share({ title, url: uri });
+    await shareFiles(title, [uri]);
     numbered.shared();
     return;
   }

@@ -5,6 +5,14 @@ matches a commit on the `test` branch (called `advanced_controls` until
 29 September 2026) or `main`; the commit itself has
 the technical detail.
 
+## 13 December 2026
+
+- **[Both] Apps you share to open in their own window (Android).** When
+  you share a report, backup or test sheet, the app you pick (OneDrive,
+  Gmail, Teams…) now opens separately instead of on top of Inspecta. If
+  that app freezes, as OneDrive has been doing with PDFs and zips,
+  Inspecta isn't stuck with it: switch back to it from recent apps.
+
 ## 11 December 2026
 
 - **[EnFact] Out to coworkers with the OneDrive fix (still Build 10.0).**

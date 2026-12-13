@@ -1,7 +1,7 @@
 import { say } from "../components/Message";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Share } from "@capacitor/share";
+import { shareFiles } from "../lib/shareFiles";
 import { Capacitor } from "@capacitor/core";
 import type { FlowTest, Site } from "../db/types";
 import { getSite, listFlowTests } from "../db/db";
@@ -67,7 +67,7 @@ export default function FlowExport() {
       if (left > 0) await new Promise((r) => setTimeout(r, left));
       setBusy(null);
       const title = `${site.name} flow tests`;
-      if (uri) await Share.share({ title, url: uri });
+      if (uri) await shareFiles(title, [uri]);
       else {
         const file = new File([blob], filename, { type: blob.type });
         if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title });

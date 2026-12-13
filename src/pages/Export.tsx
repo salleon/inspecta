@@ -2,7 +2,7 @@ import { say } from "../components/Message";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { jsPDF } from "jspdf";
-import { Share } from "@capacitor/share";
+import { shareFiles } from "../lib/shareFiles";
 import { Capacitor } from "@capacitor/core";
 import type { Finding, FlowTest, Photo, Site, SiteReport, SpfSystem, StairTest } from "../db/types";
 import { countExportCopies, getExportCopy, getSite, listAttachedJobs, listFindings, listFlowTests, listPhotos, listStairTests, saveSiteReports, saveSiteSpf, updateFinding } from "../db/db";
@@ -597,7 +597,7 @@ export default function ExportPreview() {
       if (uris.length) {
         // navigator.share() doesn't work for files inside an Android
         // WebView, so hand the native share sheet the cached files' URIs
-        await Share.share(uris.length === 1 ? { title, url: uris[0] } : { title, files: uris });
+        await shareFiles(title, uris);
       } else {
         // plain web fallback (e.g. previewing in a desktop browser)
         const webFiles = files.flatMap((f) => (f.blob ? [new File([f.blob], f.numbered.name, { type: f.blob.type || "application/octet-stream" })] : []));
