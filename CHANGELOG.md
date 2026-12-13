@@ -7,6 +7,9 @@ the technical detail.
 
 ## 13 December 2026
 
+- **[EnFact] Out to coworkers with apps opening in their own window
+  when sharing (still Build 10.0).** Android to coworkers.
+
 - **[Both] Apps you share to open in their own window (Android).** When
   you share a report, backup or test sheet, the app you pick (OneDrive,
   Gmail, Teams…) now opens separately instead of on top of Inspecta. If
