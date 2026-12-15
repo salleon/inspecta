@@ -3,7 +3,7 @@ import { brandWording } from "./branding";
 import { footerCompany, reportAccent, REGISTER_TITLE } from "./reportBranding";
 import { numericDate } from "./dates";
 import { fitPhotos } from "./excelPhotoFit";
-import { defectTypeStyle } from "./defectTypes";
+import { defectTypeStyle, TAG_BG, type DefectTypeStyle } from "./defectTypes";
 import { reportRows } from "./esrGrouping";
 import { suggestedCorrectiveAction } from "./correctiveAction";
 import { EXPORT_MAX_EDGE, STAMP_VERSION, watermarkBlob } from "./watermark";
@@ -24,6 +24,14 @@ interface FlowExport {
 // A photo stamped for the Excel: made once from its export copy, then
 // reused by every Excel export after (see db/getStamped). Also the flow
 // sheets' defect photos (lib/flowExcel).
+// the risk level's words: an AFSS one has "AFSS" in the tag's navy before
+// its short label (a cell can't hold the app's black tag)
+function riskValue(t: DefectTypeStyle): string | import("exceljs").CellRichTextValue {
+  if (!t.tag) return t.label;
+  const ink = (hex: string) => ({ ...FONT, bold: true, color: { argb: `FF${hex.slice(1).toUpperCase()}` } });
+  return { richText: [{ text: `${t.tag} `, font: ink(TAG_BG) }, { text: t.short ?? t.label, font: ink(t.text) }] };
+}
+
 export function excelPhoto(p: Photo) {
   return getStamped(p, "excel", `${STAMP_VERSION}:${EXPORT_MAX_EDGE}:${p.takenAt}`, async (source) => {
     const { jpeg, width, height } = await watermarkBlob(source, p.takenAt, { maxEdge: EXPORT_MAX_EDGE });
@@ -387,7 +395,7 @@ async function fillFindingsSheet(wb: import("exceljs").Workbook, ws: import("exc
     const risk = row.getCell(COL.risk);
     const defect = defectTypeStyle(finding.defectType);
     if (defect) {
-      risk.value = defect.label;
+      risk.value = riskValue(defect);
       risk.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${defect.bg.slice(1).toUpperCase()}` } };
       risk.font = { ...FONT, bold: true, color: { argb: `FF${defect.text.slice(1).toUpperCase()}` } };
     }
@@ -587,7 +595,7 @@ export async function buildProjectWorkbook(
     const risk = row.getCell(PCOL.risk);
     const defect = defectTypeStyle(finding.defectType);
     if (defect) {
-      risk.value = defect.label;
+      risk.value = riskValue(defect);
       risk.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${defect.bg.slice(1).toUpperCase()}` } };
       risk.font = { ...FONT, bold: true, color: { argb: `FF${defect.text.slice(1).toUpperCase()}` } };
     }

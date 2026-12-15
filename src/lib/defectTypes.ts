@@ -17,7 +17,8 @@ import { IS_ENFACT } from "./edition";
 //
 // "AFSS Critical" and "AFSS Non-critical" are EnFact only, AFSS sites only,
 // under their own "AFSS" heading. They're counted on their own, apart from
-// Critical and Non-critical. Excel's Dark Red and Yellow.
+// Critical and Non-critical, but look like them: the same colours, with a
+// black "AFSS" tag inside the bubble (`tag`, then `short`).
 
 export interface DefectTypeStyle {
   value: DefectType;
@@ -28,6 +29,8 @@ export interface DefectTypeStyle {
   textRgb: [number, number, number];
   previousInspection?: boolean;
   afss?: boolean;
+  tag?: string; // the black tag inside the bubble ("AFSS"), then `short`
+  short?: string;
   refText?: string; // ARGB for the word under the Ref in the Excel
 }
 
@@ -37,8 +40,8 @@ export const DEFECT_TYPES: DefectTypeStyle[] = [
   { value: "non-compliance", label: "Non-compliance", bg: "#00b050", text: "#03210f", bgRgb: [0, 176, 80], textRgb: [3, 33, 15] },
   { value: "recommend", label: "Recommend", bg: "#92d050", text: "#1a2e05", bgRgb: [146, 208, 80], textRgb: [26, 46, 5] },
   { value: "note-only", label: "Note only", bg: "#ffffff", text: "#000000", bgRgb: [255, 255, 255], textRgb: [0, 0, 0] },
-  { value: "afss-critical", label: "AFSS Critical", bg: "#c00000", text: "#ffffff", bgRgb: [192, 0, 0], textRgb: [255, 255, 255], afss: true },
-  { value: "afss-non-critical", label: "AFSS Non-critical", bg: "#ffff00", text: "#2a2600", bgRgb: [255, 255, 0], textRgb: [42, 38, 0], afss: true },
+  { value: "afss-critical", label: "AFSS Critical", bg: "#ff0000", text: "#ffffff", bgRgb: [255, 0, 0], textRgb: [255, 255, 255], afss: true, tag: "AFSS", short: "Critical" },
+  { value: "afss-non-critical", label: "AFSS Non-critical", bg: "#ffc000", text: "#2a1200", bgRgb: [255, 192, 0], textRgb: [42, 18, 0], afss: true, tag: "AFSS", short: "Non-critical" },
   { value: "rectified", label: "Rectified", bg: "#00b0f0", text: "#022a3a", bgRgb: [0, 176, 240], textRgb: [2, 42, 58], previousInspection: true, refText: "FF0070C0" },
   { value: "outstanding", label: "Outstanding", bg: "#b1a0c7", text: "#2a1a40", bgRgb: [177, 160, 199], textRgb: [42, 26, 64], previousInspection: true, refText: "FF7030A0" },
 ];
@@ -52,3 +55,7 @@ export function defectTypeStyle(value: DefectType | undefined): DefectTypeStyle 
 export function pickerDefectTypes(isProject: boolean, enfact = IS_ENFACT): DefectTypeStyle[] {
   return DEFECT_TYPES.filter((t) => !isProject || (!t.previousInspection && !t.afss)).filter((t) => enfact || !t.afss);
 }
+
+// the AFSS tag's colours, in the app, the PDF and the Excel
+export const TAG_BG = "#071b2c";
+export const TAG_BG_RGB: [number, number, number] = [7, 27, 44];

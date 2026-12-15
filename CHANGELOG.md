@@ -7,6 +7,18 @@ the technical detail.
 
 ## 15 December 2026
 
+- **[EnFact] Out to coworkers with the new AFSS look (still Build
+  10.0).** Android to coworkers.
+
+- **[EnFact] AFSS Critical and AFSS Non-critical look like Critical and
+  Non-critical, with an AFSS tag.** They now use the same red and orange
+  as Critical and Non-critical, with a small black "AFSS" tag inside the
+  bubble, in the app and on the PDF. In the Excel the cell has the same
+  fill, with "AFSS" in navy before the word. They still have their own
+  "AFSS" section in the defect type list, are still counted separately,
+  and now come first among the PDF summary's count tiles, as the most
+  important to fix.
+
 - **[EnFact] Out to coworkers with AFSS defect types and the town main
   changes (still Build 10.0).** Android to coworkers.
 

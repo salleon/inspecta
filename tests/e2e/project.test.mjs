@@ -83,7 +83,8 @@ test("defect type: AFSS Critical / Non-critical and Rectified / Outstanding unde
   await page.waitForTimeout(400);
   const sheet = page.locator(".sheet-panel").last();
   const labels = (await sheet.innerText()).split("\n").map((l) => l.trim()).filter(Boolean);
-  assert.deepEqual(labels.slice(1, 13), ["Critical", "Non-critical", "Non-compliance", "Recommend", "Note only", "AFSS", "AFSS Critical", "AFSS Non-critical", "FROM A PREVIOUS INSPECTION", "Rectified", "Outstanding", "Skip"]);
+  // the AFSS ones: the black AFSS tag inside a Critical / Non-critical bubble
+  assert.deepEqual(labels.slice(1, 15), ["Critical", "Non-critical", "Non-compliance", "Recommend", "Note only", "AFSS", "AFSS", "Critical", "AFSS", "Non-critical", "FROM A PREVIOUS INSPECTION", "Rectified", "Outstanding", "Skip"]);
   await page.keyboard.press("Escape");
   await go(page, app, "/site/p1/finding/f1/note", 1200);
   await scrollFindingToBottom(page);

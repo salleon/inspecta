@@ -1,7 +1,7 @@
 import type { jsPDF } from "jspdf";
 import type { Finding, Photo } from "../db/types";
 import { getStamped } from "../db/db";
-import { defectTypeStyle, type DefectTypeStyle } from "./defectTypes";
+import { defectTypeStyle, TAG_BG_RGB, type DefectTypeStyle } from "./defectTypes";
 import { headingText, reportRows, type Heading } from "./esrGrouping";
 import { numericDate } from "./dates";
 import { drawReportFooter, drawReportHeading } from "./reportHeading";
@@ -55,7 +55,7 @@ const BAND: [number, number, number] = [243, 246, 249];
 const PRIOR_BG: [number, number, number] = [250, 248, 252];
 const PRIOR = ["rectified", "outstanding"];
 const FRESH = ["critical", "non-critical", "non-compliance", "recommend", "note-only"];
-const AFSS = ["afss-critical", "afss-non-critical"]; // tiles only when there are any
+const AFSS = ["afss-critical", "afss-non-critical"]; // tiles first, only when there are any
 
 // cards: two photos 4.3 × 5.7 cm beside the text, any more four across under them
 const EDGE = 4;
@@ -107,18 +107,41 @@ function sectionTitle(doc: jsPDF, text: string, y: number) {
   return y + 13;
 }
 
-function pill(doc: jsPDF, t: DefectTypeStyle, x: number, y: number, h = 12) {
+// an AFSS bubble: a black "AFSS" tag inside, then its short label
+function tagWidth(doc: jsPDF, t: DefectTypeStyle) {
+  if (!t.tag) return 0;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(5.5);
+  return doc.getTextWidth(t.tag) + 6;
+}
+function drawTag(doc: jsPDF, t: DefectTypeStyle, x: number, y: number, h: number) {
+  const w = tagWidth(doc, t);
+  doc.setFillColor(...TAG_BG_RGB);
+  doc.roundedRect(x, y, w, h, 1.5, 1.5, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.text(t.tag!, x + 3, y + h / 2 + 2);
+  return w;
+}
+export function pillWidth(doc: jsPDF, t: DefectTypeStyle) {
+  const tw = tagWidth(doc, t);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7);
-  const w = doc.getTextWidth(t.label) + 10;
+  return doc.getTextWidth(t.short ?? t.label) + 10 + (tw ? tw - 2 : 0);
+}
+function pill(doc: jsPDF, t: DefectTypeStyle, x: number, y: number, h = 12) {
+  const w = pillWidth(doc, t);
   doc.setFillColor(...t.bgRgb);
   if (t.value === "note-only") {
     doc.setDrawColor(150, 150, 150);
     doc.setLineWidth(0.5);
     doc.roundedRect(x, y, w, h, 2, 2, "FD");
   } else doc.roundedRect(x, y, w, h, 2, 2, "F");
+  let tx = x + 5;
+  if (t.tag) tx = x + 2 + drawTag(doc, t, x + 2, y + 2, h - 4) + 3;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7);
   doc.setTextColor(...t.textRgb);
-  doc.text(t.label, x + 5, y + h / 2 + 2.5);
+  doc.text(t.short ?? t.label, tx, y + h / 2 + 2.5);
   return w;
 }
 
@@ -432,13 +455,13 @@ function summaryHeading(doc: jsPDF, info: SiteReportInfo, logo: { data: string; 
   return drawReportHeading(doc, { title: `${reportName(info.kind)} · Summary`, name: reportHeadName(info), note: [info.address, numericDate(info.dateMs), info.inspector].filter((x) => x.trim()).join(" · ") }, logo);
 }
 
-// the tiles: the five new-finding levels and (when there are any) the AFSS
-// ones, then (when there are any) a partition and Rectified and Outstanding,
-// captioned, on the same row
+// the tiles: (when there are any) the AFSS ones, the most important, then
+// the five new-finding levels, then (when there are any) a partition and
+// Rectified and Outstanding, captioned, on the same row
 function drawTiles(doc: jsPDF, entries: SiteEntry[], y: number) {
   const count = (v: string) => entries.filter((e) => e.finding.defectType === v).length;
   const prior = PRIOR.filter((v) => count(v));
-  const fresh = [...FRESH, ...AFSS.filter((v) => count(v))];
+  const fresh = [...AFSS.filter((v) => count(v)), ...FRESH];
   const n = fresh.length + prior.length;
   const partW = prior.length ? 14 : 0;
   const gap = 6;
@@ -470,12 +493,17 @@ function drawTiles(doc: jsPDF, entries: SiteEntry[], y: number) {
     doc.setTextColor(...INK);
     doc.text(String(count(v)), x + 6, y + 21);
     doc.setFont("helvetica", "normal");
-    // shrunk to fit when the row's crowded (AFSS Non-critical is long)
+    // an AFSS one: the black tag, then its short label; shrunk to fit when
+    // the row's crowded
+    const tagW = t.tag ? tagWidth(doc, t) + 3 : 0;
+    if (t.tag) drawTag(doc, t, x + 6, y + 27, 8);
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
-    const labelW = doc.getTextWidth(t.label);
-    if (labelW > tw - 10) doc.setFontSize((7.5 * (tw - 10)) / labelW);
+    const text = t.short ?? t.label;
+    const labelW = doc.getTextWidth(text);
+    if (labelW > tw - 10 - tagW) doc.setFontSize((7.5 * (tw - 10 - tagW)) / labelW);
     doc.setTextColor(...SOFT);
-    doc.text(t.label, x + 6, y + 33);
+    doc.text(text, x + 6 + tagW, y + 33);
     x += tw + gap;
   };
   fresh.forEach((v) => tile(v, false));
@@ -584,8 +612,7 @@ export function drawSummary(doc: jsPDF, first: number, info: SiteReportInfo, ent
     if (r.ref) doc.text(r.ref, x + widths[0] / 2, y + r.h / 2 + 3, { align: "center" });
     x += widths[0];
     if (r.type) {
-      doc.setFontSize(7);
-      const pw = doc.getTextWidth(r.type.label) + 10;
+      const pw = pillWidth(doc, r.type);
       pill(doc, r.type, x + (widths[1] - pw) / 2, y + (r.h - 12) / 2);
     }
     x += widths[1];
