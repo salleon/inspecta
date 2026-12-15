@@ -7,6 +7,9 @@ the technical detail.
 
 ## 15 December 2026
 
+- **[EnFact] Out to coworkers with back from a test job going to its
+  site (still Build 10.0).** Android to coworkers.
+
 - **[Both] Back from a test job goes to its site.** On a stair, flow or
   fan panel job attached to a site, back now goes to that site's Findings
   · Other tests screen instead of all the way home, so you can switch
