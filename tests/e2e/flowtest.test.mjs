@@ -479,14 +479,14 @@ test("the Excel gets SPRINKLER and HYDRANT tabs laid out like the preview, with 
   assert.ok(at(s, "Wormald"));
   const [dem] = at(s, "Demand");
   assert.match(s.getCell(dem, 3).value, /1350 L\/min @/);
-  // the Result: a row per supply, the margin beside PASS / FAIL, the town main below demand, the diesel not tested
+  // the Result: a row per supply, the margin beside PASS / FAIL, the town main Low (EnFact: a reference, amber), the diesel not tested
   assert.ok(at(s, "PASS  +…"), "the electric pump passes, with its margin");
-  assert.ok(at(s, "Below demand  -…"), "the town main, below demand by so many kPa");
+  assert.ok(at(s, "Low  -…"), "the town main, low by so many kPa");
   assert.ok(at(s, "Not tested"));
-  // Town main table (meets / below demand, not PASS / FAIL), then Electric pump; the untested diesel has no table
+  // Town main table (meets demand / low, not PASS / FAIL), then Electric pump; the untested diesel has no table
   const [town, tc] = at(s, "TOWN MAIN · 2026");
   assert.equal(tc, 2);
-  assert.match(rowValues(s, town).at(-1), /^BELOW DEMAND -\d+ kPa$/);
+  assert.match(rowValues(s, town).at(-1), /^REFERENCE · LOW -\d+ kPa$/);
   const head = rowValues(s, town + 1);
   assert.ok(head.includes("Flow L/min"), head.join(" | "));
   assert.ok(!head.includes("RPM"), "only the columns filled in on the town main");
