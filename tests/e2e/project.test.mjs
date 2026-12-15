@@ -76,21 +76,21 @@ test("Excel: Photo · Location · Notes · Date · Risk level, by photo time, no
   assert.ok(photos.every((p) => p.range.tl.nativeCol === 0), "photos in the first column");
 });
 
-test("defect type: Rectified and Outstanding under their own heading on AFSS, not offered on Projects", async () => {
+test("defect type: AFSS Critical / Non-critical and Rectified / Outstanding under their own headings on AFSS, not offered on Projects", async () => {
   await go(page, app, "/site/a1/finding/g0/note", 1200);
   await scrollFindingToBottom(page);
   await page.click("#defectTypeInput");
   await page.waitForTimeout(400);
   const sheet = page.locator(".sheet-panel").last();
   const labels = (await sheet.innerText()).split("\n").map((l) => l.trim()).filter(Boolean);
-  assert.deepEqual(labels.slice(1, 10), ["Critical", "Non-critical", "Non-compliance", "Recommend", "Note only", "FROM A PREVIOUS INSPECTION", "Rectified", "Outstanding", "Skip"]);
+  assert.deepEqual(labels.slice(1, 13), ["Critical", "Non-critical", "Non-compliance", "Recommend", "Note only", "AFSS", "AFSS Critical", "AFSS Non-critical", "FROM A PREVIOUS INSPECTION", "Rectified", "Outstanding", "Skip"]);
   await page.keyboard.press("Escape");
   await go(page, app, "/site/p1/finding/f1/note", 1200);
   await scrollFindingToBottom(page);
   await page.click("#defectTypeInput");
   await page.waitForTimeout(400);
   const projectSheet = await page.locator(".sheet-panel").last().innerText();
-  assert.ok(!/Rectified|Outstanding|previous inspection/i.test(projectSheet), projectSheet);
+  assert.ok(!/Rectified|Outstanding|previous inspection|AFSS/i.test(projectSheet), projectSheet);
 });
 
 test("AFSS Excel: the word under the Ref for Rectified / Outstanding", async () => {
