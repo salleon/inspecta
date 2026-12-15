@@ -65,7 +65,13 @@ test("Admin shares a setup file with the app, keywords and a PIN fingerprint (no
   assert.equal(body.mode, "enfact");
   assert.match(JSON.stringify(body.keywords), /spit fire/);
   fileKeywords = body.keywords;
-  assert.ok(!text.includes("4321"), "the PIN itself isn't in the file");
+  // the PIN itself isn't in the file: no value is it, or has it as a word
+  // (the fingerprint, salt and timestamps can hold "4321" among other
+  // letters and digits by chance, so the whole text isn't searched)
+  const values = [];
+  const walk = (v) => (v && typeof v === "object" ? Object.values(v).forEach(walk) : values.push(String(v)));
+  walk(body);
+  assert.ok(!values.some((v) => /(^|[^0-9a-z])4321([^0-9a-z]|$)/i.test(v)), "the PIN itself isn't in the file");
 });
 
 test("a new EnFact phone loads it in Admin: wrong PIN refused, right PIN brings the keywords and PIN", async () => {
