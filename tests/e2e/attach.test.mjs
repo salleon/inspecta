@@ -58,6 +58,15 @@ test("Attach to site: search, pick, and the site shows the job", async () => {
   await page.waitForURL(/\/site\/j1\/findings/);
 });
 
+test("back from an attached job goes to its site's Other tests, then home", async () => {
+  await go(page, app, "/site/j1/findings", 1200);
+  await page.getByRole("button", { name: "Back to site" }).click();
+  await page.waitForURL(/\/site\/a1\/findings\?tab=flow$/);
+  await page.getByRole("button", { name: /Other tests · 1/ }).waitFor();
+  await page.getByRole("button", { name: "Back to sites" }).click();
+  await page.waitForURL(/#\/$/);
+});
+
 test("home: an attached job is left out of the whole list; its chip or a search shows it, with its site", async () => {
   await go(page, app, "/", 1200);
   const row = page.locator('[data-site-id="j1"]');

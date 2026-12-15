@@ -10,8 +10,17 @@ import { useEffect, useRef } from "react";
 
 export const BACK_EVENT = "inspecta:back";
 
+// A screen whose parent the route alone can't tell: a test job attached to
+// a site goes back to that site's Other tests, not home. Set while it's open.
+let override: { path: string; to: string } | null = null;
+export function setParentOverride(path: string, to: string | null) {
+  if (to) override = { path, to };
+  else if (override?.path === path) override = null;
+}
+
 // where back goes from a route; null means "leave the app"
 export function parentRoute(pathname: string): string | null {
+  if (override && override.path === pathname) return override.to;
   // stair tests: a section or the report → its test → the site's tests
   const spf = /^\/site\/([^/]+)\/spf\/([^/]+)\/[^/]+$/.exec(pathname);
   if (spf && spf[2] !== "new") return `/site/${spf[1]}/spf/${spf[2]}`;

@@ -15,6 +15,7 @@ import TestsList from "../components/TestsList";
 import FfcpList from "../components/FfcpList";
 import AttachChip from "../components/AttachChip";
 import { KindTag } from "../components/SiteKindIcon";
+import { setParentOverride } from "../lib/backButton";
 
 interface Row {
   finding: Finding;
@@ -200,6 +201,24 @@ export default function Findings() {
       if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
     };
   }, []);
+
+  // a test job attached to a site: back goes to that site's Other tests
+  // (the job → site → home), as long as the site is still there
+  const [backTo, setBackTo] = useState("/");
+  useEffect(() => {
+    let cancelled = false;
+    const to = site?.attachedTo;
+    if (!to) setBackTo("/");
+    else void getSite(to).then((s) => !cancelled && setBackTo(s ? `/site/${to}/findings?tab=flow` : "/"));
+    return () => {
+      cancelled = true;
+    };
+  }, [site?.attachedTo]);
+  useEffect(() => {
+    const path = `/site/${siteId}/findings`;
+    setParentOverride(path, backTo === "/" ? null : backTo);
+    return () => setParentOverride(path, null);
+  }, [siteId, backTo]);
 
   if (!siteId) return null;
 
@@ -446,7 +465,7 @@ export default function Findings() {
     <div style={{ display: "flex", flexDirection: "column", height: "100%", position: "relative" }}>
       {/* top bar */}
       <div style={{ flexShrink: 0, height: 64, padding: "0 12px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <RoundIconButton ariaLabel="Back to sites" onClick={() => navigate("/")}>
+        <RoundIconButton ariaLabel={backTo === "/" ? "Back to sites" : "Back to site"} onClick={() => navigate(backTo)}>
           <IconChevronLeft size={20} strokeWidth={2.2} />
         </RoundIconButton>
         <button

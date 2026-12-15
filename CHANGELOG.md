@@ -7,6 +7,12 @@ the technical detail.
 
 ## 15 December 2026
 
+- **[Both] Back from a test job goes to its site.** On a stair, flow or
+  fan panel job attached to a site, back now goes to that site's Findings
+  · Other tests screen instead of all the way home, so you can switch
+  between test results and findings on the job. Back again from there
+  goes home. Jobs not attached to a site still go straight home.
+
 - **[EnFact] Out to coworkers with negative door velocities (still
   Build 10.0).** Android to coworkers.
 
