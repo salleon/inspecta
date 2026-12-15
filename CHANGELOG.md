@@ -7,6 +7,10 @@ the technical detail.
 
 ## 15 December 2026
 
+- **[EnFact] "Outstanding" no longer wraps under the Ref in the Excel.**
+  When a site has a Rectified or Outstanding finding, the Ref column is
+  just wide enough for the word to fit on one line.
+
 - **[EnFact] Out to coworkers with the new AFSS look (still Build
   10.0).** Android to coworkers.
 
