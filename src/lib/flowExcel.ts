@@ -27,12 +27,13 @@ const INK = "FF1C2833";
 const NAVY = "FF0B3550";
 const SOFT = "FF4A6175";
 const CELL_LINE = "FFD3DBE2";
-// as the PDF: a pump's PASS green, FAIL red; the town main blue (meets) or red (below)
+// as the PDF: a pump's PASS green, FAIL red; the town main blue (meets), red (below) or EnFact's amber (low)
 const TONE: Record<Tone, { ink: string; fill: string }> = {
   pass: { ink: "FF1B7A43", fill: "FFDFF3E6" },
   fail: { ink: "FFB3261E", fill: "FFFFD9D4" },
   below: { ink: "FFB3261E", fill: "FFFFD9D4" },
   meets: { ink: "FF1F6FB2", fill: "FFDCECFB" },
+  low: { ink: "FF8A5300", fill: "FFFDECC8" },
 };
 // An A4 page, portrait, 1.3 cm margins: the table columns share this width
 // (in Excel's character widths, about 7 px each), the tables and the graph

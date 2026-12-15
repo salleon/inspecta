@@ -7,6 +7,16 @@ the technical detail.
 
 ## 15 December 2026
 
+- **[EnFact] Town main: a reference shows as Low, and a town-main-only
+  test is passed or failed.** On a flow test with pumps, a town main under
+  the demand no longer reads like a fail: the report shows it in amber as
+  "Low", marked as a reference only, and the contents page leads with the
+  pumps' results. On a sprinkler or hydrant test with no pumps, where the
+  town main is the only tab, a new "No pumps: town main is the supply"
+  switch makes it the supply: a solid coloured line on the graph and a
+  proper PASS or FAIL against the demand. Adding a pump tab turns it back
+  into a reference.
+
 - **[EnFact] AFSS Critical and AFSS Non-critical defect types.** On AFSS
   sites, the defect type picker has a new "AFSS" section with AFSS
   Critical (dark red) and AFSS Non-critical (yellow). They're counted

@@ -12,6 +12,8 @@ import {
   flowUnitFor,
   missingFlows,
   isReference,
+  isTownMain,
+  townMainSupplyOffered,
   lmin,
   nextReading,
   NEUTRAL_COLOUR,
@@ -31,6 +33,7 @@ import {
 import { IconChevronLeft } from "../components/Icons";
 import RoundIconButton from "../components/RoundIconButton";
 import ConfirmDialog from "../components/ConfirmDialog";
+import Switch from "../components/Switch";
 import { confirmFirst } from "../components/Message";
 import { useBackHandler } from "../lib/backButton";
 import { applyEquipment, deviceFor, deviceLabel, matchDevices, overLimit, type FlowDevice } from "../lib/flowEquipment";
@@ -780,9 +783,23 @@ export default function FlowTest() {
           />
         </div>
 
+        {/* EnFact, no pumps (the town main the only tab): the town main
+            is the supply, passed or failed, not a reference */}
+        {townMainSupplyOffered(test) && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={!!test.townMainSupply}
+            onClick={() => change((t) => void (t.townMainSupply = !t.townMainSupply || undefined))}
+            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 12px", borderRadius: 12, background: "var(--panel-2)", border: `1px solid ${test.townMainSupply ? "var(--accent)" : "var(--border)"}`, color: "var(--text)", fontSize: 13.5, fontWeight: 800, textAlign: "left" }}
+          >
+            No pumps: town main is the supply
+            <Switch on={!!test.townMainSupply} />
+          </button>
+        )}
         {/* where the pump's suction comes from (not for the town main
             itself), and a combined system's cut-in (Contractor) */}
-        {!isReference(test, current) && (
+        {!isTownMain(test, current) && (
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ width: 64, flexShrink: 0, fontSize: 12.5, fontWeight: 700, color: "var(--muted)" }}>Suction</span>
             <Segmented

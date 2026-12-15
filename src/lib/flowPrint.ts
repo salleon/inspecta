@@ -1,6 +1,7 @@
 import type { FlowTest, Site } from "../db/types";
-import { demandPoints, extraHeading, fit, flowOf, flowUnitFor, hasData, sectionHeading, isReference, isTested, KIND_LABEL, lineShown, points, sectionName, verdict, type Point } from "./flowTest";
+import { demandPoints, extraHeading, fit, flowOf, flowUnitFor, hasData, sectionHeading, isReference, isTownMain, isTested, KIND_LABEL, lineShown, points, sectionName, verdict, type Point } from "./flowTest";
 import { numericDate, reportFileName } from "./dates";
+import { IS_ENFACT } from "./edition";
 
 // What a flow test looks like printed (design canvas FlowExports): one page
 // per test with its title, the site details and demand, a table per supply
@@ -62,8 +63,9 @@ export interface PrintTable {
   rows: string[][];
 }
 
-// pass green, fail red, the town main blue (meets demand) or red (below)
-export type Tone = "pass" | "fail" | "meets" | "below";
+// pass green, fail red, the town main blue (meets demand) or red (below);
+// EnFact's town main amber (low) when below: a reference, never a fail
+export type Tone = "pass" | "fail" | "meets" | "below" | "low";
 
 // a plain hyphen for minus: the PDF's own font has no "−"
 const signed = (n: number) => `${n >= 0 ? "+" : "-"}${Math.abs(n)}`;
@@ -76,8 +78,9 @@ export function supplyResult(test: FlowTest, i: number): { tone: Tone; word: str
   const v = verdict(test, s.rows);
   if (v.pass === null) return null;
   const ref = isReference(test, i);
-  const tone: Tone = ref ? (v.pass ? "meets" : "below") : v.pass ? "pass" : "fail";
-  const word = ref ? (v.pass ? "Meets demand" : "Below demand") : v.pass ? "PASS" : "FAIL";
+  const low = IS_ENFACT ? "low" : "below";
+  const tone: Tone = ref ? (v.pass ? "meets" : low) : v.pass ? "pass" : "fail";
+  const word = ref ? (v.pass ? "Meets demand" : IS_ENFACT ? "Low" : "Below demand") : v.pass ? "PASS" : "FAIL";
   const margin = v.margin === undefined ? "" : `${signed(v.margin)} kPa`;
   const at = v.at === undefined ? "" : `${r1(v.at / div(test))} ${printUnit(test)}`;
   return { tone, word, margin, at, text: v.text };
@@ -96,11 +99,12 @@ export function printResults(test: FlowTest): ResultTile[] {
   if (test.kind === "blank") return [];
   return test.sections.map((_, i) => {
     const ref = isReference(test, i);
-    const name = `${sectionName(test, i)}${ref ? " · reference" : ""}`;
+    const name = `${sectionName(test, i)}${ref ? " · reference" : isTownMain(test, i) ? " · supply" : ""}`;
     if (!isTested(test, i)) return { name, tone: null, value: "Not tested", margin: "", line: "" };
     const r = supplyResult(test, i);
     if (!r) return { name, tone: null, value: "No result", margin: "", line: "" };
-    return { name, tone: r.tone, value: r.word, margin: r.margin, line: r.margin ? `${ref ? "against" : "closest to"} the demand at ${r.at}` : r.text };
+    const line = !r.margin ? r.text : r.tone === "low" ? `under the demand at ${r.at}. Reference only, not a fail.` : `${ref ? "against" : "closest to"} the demand at ${r.at}`;
+    return { name, tone: r.tone, value: r.word, margin: r.margin, line };
   });
 }
 
@@ -153,7 +157,7 @@ export function printTables(test: FlowTest): PrintTable[] {
       return {
         name: `${sectionHeading(test, i)}${cutIn ? ` (cut-in ${cutIn} kPa)` : ""} · ${year}`,
         result: ref || !r ? null : r.tone === "pass" ? "PASS" : "FAIL",
-        badge: r ? { text: `${r.word.toUpperCase()}${r.margin ? ` ${r.margin}` : ""}`, tone: r.tone } : null,
+        badge: r ? { text: `${r.tone === "low" ? "REFERENCE · " : ""}${r.word.toUpperCase()}${r.margin ? ` ${r.margin}` : ""}`, tone: r.tone } : null,
         head: cols.map((c) => c.head),
         rows: read.map((row) => cols.map((c) => c.cell(row))),
       };

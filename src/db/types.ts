@@ -200,6 +200,9 @@ export interface FlowTest {
   equipment?: string;
   testedBy?: string;
   comment?: string;
+  // EnFact: a sprinkler / hydrant test with no pumps, the town main its only
+  // supply, so it's passed or failed like a pump (lib/flowTest isReference)
+  townMainSupply?: boolean;
   // columns added by the inspector (oil pressure, engine temp…), after Amps
   extraCols?: { name: string; unit?: string }[];
   // lines on the graph, by "dis:<section>" / "suc:<section>"; missing

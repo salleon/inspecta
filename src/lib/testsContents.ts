@@ -24,9 +24,10 @@ const LINE = "#d5dee6";
 const FAIL = "#b3261e";
 const PASS = "#1b7a43";
 const MEETS = "#1f6fb2";
+const LOW = "#8a5300";
 const NONE = "#9aabb9";
 
-export type Tone = "fail" | "pass" | "meets" | null;
+export type Tone = "fail" | "pass" | "meets" | "low" | null;
 export interface ContentsRow {
   title: string;
   sub: string;
@@ -41,9 +42,11 @@ export interface ContentsRow {
 export function flowRow(test: FlowTest, page: number): ContentsRow {
   const tiles = printResults(test);
   const bad = tiles.find((t) => t.tone === "fail" || t.tone === "below");
-  const main = bad ?? tiles.find((t) => t.tone) ?? tiles[0];
-  // "Town main below demand", "Electric pump PASS"
-  const word = (t: (typeof tiles)[number]) => `${t.name.replace(" · reference", "")} ${t.value === t.value.toUpperCase() ? t.value : t.value.charAt(0).toLowerCase() + t.value.slice(1)}`;
+  // a low town main is a reference, not a fail: a pump's result leads
+  const main = bad ?? tiles.find((t) => t.tone && t.tone !== "low") ?? tiles.find((t) => t.tone) ?? tiles[0];
+  // "Town main below demand", "Electric pump PASS", "Town main low (reference)"
+  const word = (t: (typeof tiles)[number]) =>
+    `${t.name.replace(/ · (reference|supply)$/, "")} ${t.value === t.value.toUpperCase() ? t.value : t.value.charAt(0).toLowerCase() + t.value.slice(1)}${t.tone === "low" ? " (reference)" : ""}`;
   return {
     title: test.kind === "blank" ? `Flow test · ${test.name.trim() || "Blank sheet"}` : `Flow test · ${FLOW_KIND[test.kind]}`,
     sub: test.equipment?.trim() ?? "",
@@ -210,7 +213,7 @@ export function drawContents(doc: JsPDF, from: number, site: Pick<Site, "name" |
     doc.text(l.by, x + 6, top);
     x += COLS.by;
     doc.setFont("helvetica", l.r.tone ? "bold" : "normal");
-    doc.setTextColor(l.r.tone === "fail" ? FAIL : l.r.tone === "pass" ? PASS : l.r.tone === "meets" ? MEETS : NONE);
+    doc.setTextColor(l.r.tone === "fail" ? FAIL : l.r.tone === "pass" ? PASS : l.r.tone === "meets" ? MEETS : l.r.tone === "low" ? LOW : NONE);
     doc.text(l.result, x + 6, top);
     if (l.resultSub.length) {
       doc.setFont("helvetica", "normal");

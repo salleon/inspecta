@@ -33,6 +33,7 @@ const TONE: Record<Tone, { ink: string; fill: string }> = {
   fail: { ink: "#b3261e", fill: "#ffd9d4" },
   below: { ink: "#b3261e", fill: "#ffd9d4" },
   meets: { ink: "#1f6fb2", fill: "#dcecfb" },
+  low: { ink: "#8a5300", fill: "#fdecc8" },
 };
 
 const hex = (c: string): [number, number, number] => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];

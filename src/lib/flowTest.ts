@@ -118,9 +118,13 @@ export const flowTestHasData = (test: Pick<FlowTest, "kind" | "sections" | "cell
 export const extraHeading = (c: { name: string; unit?: string }) => (c.unit?.trim() ? `${c.name} (${c.unit.trim()})` : c.name);
 
 // Town main is tested as a reference (is a failure down to the main?), so
-// it's graphed but never passed or failed.
-export function isReference(test: Pick<FlowTest, "kind" | "sections">, index: number): boolean {
-  return test.kind !== "combined" && /^town main\b/i.test(test.sections[index]?.name.trim() ?? "");
+// it's graphed but never passed or failed. EnFact: unless there are no
+// pumps, the town main the only tab and switched to be the supply.
+export const isTownMain = (test: Pick<FlowTest, "kind" | "sections">, index: number) =>
+  test.kind !== "combined" && /^town main\b/i.test(test.sections[index]?.name.trim() ?? "");
+export const townMainSupplyOffered = (test: Pick<FlowTest, "kind" | "sections">) => IS_ENFACT && test.sections.length === 1 && isTownMain(test, 0);
+export function isReference(test: Pick<FlowTest, "kind" | "sections" | "townMainSupply">, index: number): boolean {
+  return isTownMain(test, index) && !(test.townMainSupply && townMainSupplyOffered(test));
 }
 
 // A section counts once it has a discharge reading (a combined system's

@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { flowOf, newFlowTest, sectionVerdicts, summary, verdict, chartSvg, renumber, nameOptions, SUPPLY_KINDS, blankRows, nextReading, hasData, flowUnitFor, pumpColumns, sectionHeading, isReference, lineShown, graphLines } from "../../src/lib/flowTest";
+import { flowOf, newFlowTest, sectionVerdicts, summary, verdict, chartSvg, renumber, nameOptions, SUPPLY_KINDS, blankRows, nextReading, hasData, flowUnitFor, pumpColumns, sectionHeading, isReference, lineShown, graphLines, townMainSupplyOffered } from "../../src/lib/flowTest";
+import { printResults, printTables } from "../../src/lib/flowPrint";
+import { flowRow } from "../../src/lib/testsContents";
 import type { FlowTest } from "../../src/db/types";
 
 const make = (over: Partial<FlowTest>): FlowTest => ({ ...newFlowTest("s1", "sprinkler"), id: "t", order: 0, createdAt: 0, updatedAt: 0, ...over });
@@ -197,4 +199,38 @@ test("the graph's axes follow the readings, small sites and big ones", () => {
   // every pressure the same: the axis goes below and above it, not starting at it
   const flat = labels(chartSvg(mk("sprinkler", [[0, 500], [1000, 500]]), 340, 230, { unit: "min" })).filter((v) => v >= 400);
   assert.ok(Math.min(...flat) < 500 && Math.max(...flat) > 500, flat.join(","));
+});
+
+test("EnFact: no pumps, the town main switched to be the supply: passed or failed, a solid line; only offered as the only tab", () => {
+  const town = { name: "Town main", rows: rows([[0, 460], [2, 250], [4, 200]]) };
+  const t = make({ kind: "hydrant", demand: [{ flow: "900", kpa: "270" }], sections: [town], townMainSupply: true });
+  assert.equal(townMainSupplyOffered(t), true);
+  assert.equal(isReference(t, 0), false);
+  assert.equal(sectionVerdicts(t).length, 1, "passed or failed");
+  assert.doesNotMatch(chartSvg(t, 300, 200), /<polyline[^>]*stroke-dasharray/, "solid");
+  assert.equal(printResults(t)[0].name, "Town main · supply");
+  // a pump added: back to a reference, the switch not offered
+  const pumped = make({ ...t, sections: [town, { name: "Electric pump", rows: rows([[0, 980], [2, 750]]) }] });
+  assert.equal(townMainSupplyOffered(pumped), false);
+  assert.equal(isReference(pumped, 0), true);
+  assert.equal(isReference(make({ ...t, townMainSupply: undefined }), 0), true, "off: a reference");
+});
+
+test("EnFact: a low town main reference is amber Low, not a fail, and a pump's result leads the contents", () => {
+  const t = make({
+    demand: [{ flow: "900", kpa: "270" }],
+    sections: [
+      { name: "Town main", rows: rows([[0, 460], [2, 250], [4, 200]]) },
+      { name: "Electric pump", rows: rows([[0, 980], [2, 750], [4, 670]]) },
+    ],
+  });
+  const [ref] = printResults(t);
+  assert.equal(ref.tone, "low");
+  assert.equal(ref.value, "Low");
+  assert.match(ref.line, /Reference only, not a fail/);
+  assert.match(printTables(t)[0].badge!.text, /^REFERENCE · LOW /);
+  const row = flowRow(t as never, 1);
+  assert.equal(row.result, "Electric pump PASS");
+  assert.equal(row.tone, "pass");
+  assert.equal(row.resultSub, "Town main low (reference)");
 });
