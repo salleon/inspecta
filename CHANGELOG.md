@@ -7,6 +7,9 @@ the technical detail.
 
 ## 15 December 2026
 
+- **[EnFact] Out to coworkers with negative door velocities (still
+  Build 10.0).** Android to coworkers.
+
 - **[Both] Negative door velocities for reverse airflow.** When air flows
   back through a stair door, the velocity can now be typed as a negative
   number. The velocity keypad has a − key where ▲ was; tap it at any time
