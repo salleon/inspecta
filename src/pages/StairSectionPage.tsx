@@ -35,7 +35,7 @@ import {
 import { startMeter, type Meter, type MeterInfo } from "../lib/soundMeter";
 import { useBackHandler } from "../lib/backButton";
 import { AMBER, PageHeader, StairChin, StairName, useStairTest } from "../components/StairUi";
-import NumPad, { Arrow, k, PadTag, plainKeys, readingKeys } from "../components/NumPad";
+import NumPad, { Arrow, k, Minus, PadTag, plainKeys, readingKeys } from "../components/NumPad";
 import ConfirmDialog from "../components/ConfirmDialog";
 import DuctProbes from "../components/DuctProbes";
 import { CameraButton, TestPhotosSheet, useTestPhotos } from "../components/TestPhotos";
@@ -256,13 +256,16 @@ function EveryDoor(props: EveryProps & { peek?: boolean }) {
       const v = d[field] ?? "";
       const below = v.startsWith("<");
       const body = below ? v.slice(1) : v;
+      const digits = body.replace(/^-/, "");
       let next: string;
       // below what the meter reads: "<" and then its lowest reading
       if (k === "lt") next = below ? body : `<${body}`;
+      // − flips the sign at any point: air flowing back through the door
+      else if (k === "neg") next = (below ? "<" : "") + (body.startsWith("-") ? digits : `-${digits}`);
       else if (k === "bs") next = v.slice(0, -1);
       else if (k === "." && body.includes(".")) return null;
-      else if (body.length >= 6) return null;
-      else next = (below ? "<" : "") + (body === "" && k === "." ? "0." : body + k);
+      else if (digits.length >= 6) return null;
+      else next = (below ? "<" : "") + (digits === "" && k === "." ? body + "0." : body + k);
       return { ...d, [field]: next };
     });
   }
@@ -639,7 +642,9 @@ function EveryDoor(props: EveryProps & { peek?: boolean }) {
           keys={
             section === "latch"
               ? [k("y", "Yes", "yes"), k("n", "No", "no"), k("bs", "⌫", "bs", "Clear"), k("up", <Arrow to="up" />, "ins", "Level above"), k("down", <Arrow to="down" />, "ins", "Level below"), k("done", "Done ✓", "go1", "Done")]
-              : readingKeys(k(".", ".", "fn"))
+              : section === "vel"
+                ? readingKeys(k(".", ".", "fn"), k("neg", <Minus />, "ins", "Minus"))
+                : readingKeys(k(".", ".", "fn"))
           }
           onKey={key}
         />

@@ -36,12 +36,21 @@ export function flowKeys(): PadKey[] {
   return [k("1"), k("2"), k("3"), BS(), k("4"), k("5"), k("6"), k("next", <Arrow to="right" />, "ins", "Next cell"), k("7"), k("8"), k("9"), k("down", <Arrow to="down" />, "ins", "Next reading"), k(".", ".", "fn"), k("0"), k("done", "Done ✓", "go", "Done")];
 }
 // the stair readings' pad: 1 2 3 ⌫ / 4 5 6 ▲ / 7 8 9 ▼ / c 0 Done Done
-export function readingKeys(c: PadKey): PadKey[] {
-  return [k("1"), k("2"), k("3"), BS(), k("4"), k("5"), k("6"), k("up", <Arrow to="up" />, "ins", "Level above"), k("7"), k("8"), k("9"), k("down", <Arrow to="down" />, "ins", "Level below"), c, k("0"), k("done", "Done ✓", "go", "Done")];
+// (velocity puts − in ▲'s place: up gives the key for that spot)
+export function readingKeys(c: PadKey, up: PadKey = k("up", <Arrow to="up" />, "ins", "Level above")): PadKey[] {
+  return [k("1"), k("2"), k("3"), BS(), k("4"), k("5"), k("6"), up, k("7"), k("8"), k("9"), k("down", <Arrow to="down" />, "ins", "Level below"), c, k("0"), k("done", "Done ✓", "go", "Done")];
 }
 // the stair setup's levels: 1 2 3 ⌫ / 4 5 6 ‹ / 7 8 9 › / Next › 0 Done Done
 export function levelKeys(): PadKey[] {
   return [k("1"), k("2"), k("3"), BS(), k("4"), k("5"), k("6"), k("prev", <Arrow to="left" />, "ins", "Previous field"), k("7"), k("8"), k("9"), k("next2", <Arrow to="right" />, "ins", "Next field"), k("next", "Next ›", "fn", "Next"), k("0"), k("done", "Done ✓", "go", "Done")];
+}
+// a centred minus bar, drawn like the arrows (a − in text sits off centre)
+export function Minus() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" style={{ display: "block", margin: "auto" }}>
+      <path d="M4 11 H18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
 }
 // a pad with nothing to step to: ⌫ the top half of the right column, Done
 // the bottom half; c (".", or a gap) bottom left

@@ -161,6 +161,23 @@ test("a velocity at one level: Done saves it and closes the keypad", async () =>
   assert.match(await page.locator("body").innerText(), /1 of 4 · 1 fail/);
 });
 
+test("a velocity can go negative: − in place of ▲ flips the sign", async () => {
+  await page.locator('[data-i="1"]').click();
+  assert.equal(await page.getByRole("button", { name: "Level above" }).count(), 0, "no ▲ on the velocity pad");
+  const minus = page.getByRole("button", { name: "Minus" });
+  await minus.dispatchEvent("pointerdown");
+  assert.equal((await page.getByTestId("spf-value").innerText()).replace(/\s+/g, ""), "−0.8m/s");
+  await page.getByRole("button", { name: "Done" }).dispatchEvent("pointerdown");
+  await page.waitForTimeout(300);
+  assert.match(await page.locator('[data-i="1"]').innerText(), /−0\.8[\s\S]*Fail/, "air flowing back fails");
+  // and back again
+  await page.locator('[data-i="1"]').click();
+  await minus.dispatchEvent("pointerdown");
+  assert.equal((await page.getByTestId("spf-value").innerText()).replace(/\s+/g, ""), "0.8m/s");
+  await page.getByRole("button", { name: "Done" }).dispatchEvent("pointerdown");
+  await page.waitForTimeout(300);
+});
+
 test("the other open door: the app's pick, typed over if need be", async () => {
   const open = page.getByLabel("Other door open with 2");
   assert.equal(await open.inputValue(), "3", "the level above, to start");

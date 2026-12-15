@@ -5,6 +5,15 @@ matches a commit on the `test` branch (called `advanced_controls` until
 29 September 2026) or `main`; the commit itself has
 the technical detail.
 
+## 15 December 2026
+
+- **[Both] Negative door velocities for reverse airflow.** When air flows
+  back through a stair door, the velocity can now be typed as a negative
+  number. The velocity keypad has a − key where ▲ was; tap it at any time
+  to flip the reading between positive and negative. A negative reading
+  shows as −0.6 on screen and on the report, and always fails. To go up a
+  level on velocity, tap that level's row. Door force keeps its ▲.
+
 ## 13 December 2026
 
 - **[EnFact] Out to coworkers with apps opening in their own window

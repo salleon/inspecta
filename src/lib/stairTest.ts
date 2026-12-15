@@ -415,8 +415,9 @@ export function doorMarginal(section: Every, door: StairDoor | undefined, sys: P
   return section === "vel" ? n <= l.vel + MARGIN.vel + 1e-9 : n >= l.force - MARGIN.force - 1e-9;
 }
 
+// a reading as shown and printed: a negative velocity (air flowing back) with a proper minus, −0.6
 export const doorValue = (section: Every, door: StairDoor | undefined): string =>
-  section === "latch" ? (door?.latch === "y" ? "Yes" : door?.latch === "n" ? "No" : "") : (door?.[section] ?? "").trim();
+  section === "latch" ? (door?.latch === "y" ? "Yes" : door?.latch === "n" ? "No" : "") : (door?.[section] ?? "").trim().replace("-", "−");
 
 // ---- readings and the level layout ----
 

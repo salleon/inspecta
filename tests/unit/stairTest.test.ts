@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyLevelEdits, fanName, levelEditLabel, levelEdits, levelEditsFitLabel, levelsRead, nextStairNo, renameDoorLevels, reorderStairs } from "../../src/lib/stairTest";
-import { doorFails, doorMarginal, fanIsDefault, kindsFor, latestDoor, newRun, stairDoors, stairLabel, wellIsDefault } from "../../src/lib/stairTest";
+import { doorFails, doorMarginal, doorValue, fanIsDefault, kindsFor, latestDoor, newRun, stairDoors, stairLabel, wellIsDefault } from "../../src/lib/stairTest";
 import { adjacentDoor, openWith, doorsOpen, doorStats, isCustomLevel, joinLevel, levelChanges, levelChip, levelName, levelsEdited, limits, onceStatus, sectionsFor, splitLevel, stairLevels, stairTestHasData, stairTestSummary, typeFor } from "../../src/lib/stairTest";
 import { lowerTables, stairPages } from "../../src/lib/stairPrint";
 import type { SpfStair, SpfSystem, StairTest } from "../../src/db/types";
@@ -153,6 +153,14 @@ test("a pass within 0.1 m/s or 5 N of the limit is marginal; below the meter fai
   assert.equal(doorMarginal("force", { force: "105" }, s), true);
   assert.equal(doorMarginal("force", { force: "110" }, s), true);
   assert.equal(doorFails("force", { force: "111" }, s), true);
+});
+
+test("a negative velocity (air flowing back) fails, and shows with a proper minus", () => {
+  const s = sys("2015");
+  assert.equal(doorFails("vel", { vel: "-0.6" }, s), true);
+  assert.equal(doorMarginal("vel", { vel: "-0.6" }, s), false);
+  assert.equal(doorValue("vel", { vel: "-0.6" }), "−0.6");
+  assert.equal(doorValue("vel", { vel: "1.2" }), "1.2");
 });
 
 test("general system testing: any tests, none forced; runs, and each door's latest reading", () => {
