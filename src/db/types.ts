@@ -4,7 +4,7 @@
 export type SiteKind = "afss" | "project" | "flow" | "spf" | "ffcp";
 
 // Advanced-controls field — see lib/defectTypes.ts for labels and colours.
-export type DefectType = "critical" | "non-critical" | "non-compliance" | "recommend" | "note-only" | "rectified" | "outstanding";
+export type DefectType = "critical" | "non-critical" | "non-compliance" | "recommend" | "note-only" | "afss-critical" | "afss-non-critical" | "rectified" | "outstanding";
 
 export interface Site {
   id: string;

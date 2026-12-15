@@ -27,7 +27,7 @@ import DefectTypePill from "../components/DefectTypePill";
 import LevelField from "../components/LevelField";
 import LocationSuggestions from "../components/LocationSuggestions";
 import { siteLocations, suggestLocations } from "../lib/locationSuggestions";
-import { DEFECT_TYPES } from "../lib/defectTypes";
+import { pickerDefectTypes } from "../lib/defectTypes";
 import { learnCategory, suggestCategories, unlearnCategory, type CategorySuggestion } from "../lib/esrSuggest";
 import { EsrBrowseSheet, EsrLink, EsrSelectedCard, EsrSuggestionList } from "../components/EsrCategory";
 import { useBackHandler } from "../lib/backButton";
@@ -993,15 +993,15 @@ export default function Note() {
             style={{ width: "100%", background: "var(--panel)", borderRadius: "20px 20px 0 0", padding: "22px 20px calc(28px + var(--sa-bottom))", display: "flex", flexDirection: "column", gap: 10 }}
           >
             <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 4 }}>Defect type</div>
-            {DEFECT_TYPES.filter((t) => !t.previousInspection || !isProject).map((t, i, shown) => {
+            {pickerDefectTypes(isProject).map((t, i, shown) => {
               const active = t.value === defectType;
-              // AFSS only: Rectified / Outstanding under their own heading
-              const heading = t.previousInspection && !shown[i - 1]?.previousInspection;
+              // AFSS sites only: the AFSS ones and Rectified / Outstanding under their own headings
+              const heading = t.afss && !shown[i - 1]?.afss ? "AFSS" : t.previousInspection && !shown[i - 1]?.previousInspection ? "From a previous inspection" : "";
               return (
                 <Fragment key={t.value}>
                   {heading && (
                     <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, fontSize: 12, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--muted)" }}>
-                      From a previous inspection
+                      {heading}
                       <span style={{ flexGrow: 1, height: 1, background: "var(--border)" }} />
                     </div>
                   )}

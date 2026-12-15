@@ -55,6 +55,7 @@ const BAND: [number, number, number] = [243, 246, 249];
 const PRIOR_BG: [number, number, number] = [250, 248, 252];
 const PRIOR = ["rectified", "outstanding"];
 const FRESH = ["critical", "non-critical", "non-compliance", "recommend", "note-only"];
+const AFSS = ["afss-critical", "afss-non-critical"]; // tiles only when there are any
 
 // cards: two photos 4.3 × 5.7 cm beside the text, any more four across under them
 const EDGE = 4;
@@ -431,12 +432,14 @@ function summaryHeading(doc: jsPDF, info: SiteReportInfo, logo: { data: string; 
   return drawReportHeading(doc, { title: `${reportName(info.kind)} · Summary`, name: reportHeadName(info), note: [info.address, numericDate(info.dateMs), info.inspector].filter((x) => x.trim()).join(" · ") }, logo);
 }
 
-// the tiles: the five new-finding levels, then (when there are any) a
-// partition and Rectified and Outstanding, captioned, on the same row
+// the tiles: the five new-finding levels and (when there are any) the AFSS
+// ones, then (when there are any) a partition and Rectified and Outstanding,
+// captioned, on the same row
 function drawTiles(doc: jsPDF, entries: SiteEntry[], y: number) {
   const count = (v: string) => entries.filter((e) => e.finding.defectType === v).length;
   const prior = PRIOR.filter((v) => count(v));
-  const n = FRESH.length + prior.length;
+  const fresh = [...FRESH, ...AFSS.filter((v) => count(v))];
+  const n = fresh.length + prior.length;
   const partW = prior.length ? 14 : 0;
   const gap = 6;
   const tw = (CW - partW - (n - 1 - (prior.length ? 1 : 0)) * gap) / n;
@@ -446,7 +449,7 @@ function drawTiles(doc: jsPDF, entries: SiteEntry[], y: number) {
     doc.setFontSize(6.5);
     doc.setTextColor(...SOFT);
     doc.text("NEW FINDINGS", M, y + 5, { charSpace: 0.4 });
-    doc.text("RE-INSPECTED", M + FRESH.length * (tw + gap) - gap + partW, y + 5, { charSpace: 0.4 });
+    doc.text("RE-INSPECTED", M + fresh.length * (tw + gap) - gap + partW, y + 5, { charSpace: 0.4 });
     y += 10;
   }
   const th = 40;
@@ -467,12 +470,15 @@ function drawTiles(doc: jsPDF, entries: SiteEntry[], y: number) {
     doc.setTextColor(...INK);
     doc.text(String(count(v)), x + 6, y + 21);
     doc.setFont("helvetica", "normal");
+    // shrunk to fit when the row's crowded (AFSS Non-critical is long)
     doc.setFontSize(7.5);
+    const labelW = doc.getTextWidth(t.label);
+    if (labelW > tw - 10) doc.setFontSize((7.5 * (tw - 10)) / labelW);
     doc.setTextColor(...SOFT);
     doc.text(t.label, x + 6, y + 33);
     x += tw + gap;
   };
-  FRESH.forEach((v) => tile(v, false));
+  fresh.forEach((v) => tile(v, false));
   if (prior.length) {
     const px = x - gap + partW / 2;
     doc.setDrawColor(138, 122, 163);

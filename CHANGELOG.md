@@ -7,6 +7,13 @@ the technical detail.
 
 ## 15 December 2026
 
+- **[EnFact] AFSS Critical and AFSS Non-critical defect types.** On AFSS
+  sites, the defect type picker has a new "AFSS" section with AFSS
+  Critical (dark red) and AFSS Non-critical (yellow). They're counted
+  separately from Critical and Non-critical: they get their own colour in
+  the Excel, their own count on the export cover, and their own tile in
+  the PDF summary when used. Project sites don't show them.
+
 - **[EnFact] Out to coworkers with back from a test job going to its
   site (still Build 10.0).** Android to coworkers.
 

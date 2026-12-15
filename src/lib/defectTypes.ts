@@ -1,4 +1,5 @@
 import type { DefectType } from "../db/types";
+import { IS_ENFACT } from "./edition";
 
 // Defect type options, in picker order. Fills are Excel's standard Red,
 // Gold, Green, Light Green and Light Blue, so the spreadsheet matches the
@@ -13,6 +14,10 @@ import type { DefectType } from "../db/types";
 // their own heading at the bottom of the picker. Outstanding's purple is the
 // one the Excel already uses for a finding's old reference number, and in
 // the Excel both are also written under the Ref (in `refText`).
+//
+// "AFSS Critical" and "AFSS Non-critical" are EnFact only, AFSS sites only,
+// under their own "AFSS" heading. They're counted on their own, apart from
+// Critical and Non-critical. Excel's Dark Red and Yellow.
 
 export interface DefectTypeStyle {
   value: DefectType;
@@ -22,6 +27,7 @@ export interface DefectTypeStyle {
   bgRgb: [number, number, number];
   textRgb: [number, number, number];
   previousInspection?: boolean;
+  afss?: boolean;
   refText?: string; // ARGB for the word under the Ref in the Excel
 }
 
@@ -31,10 +37,18 @@ export const DEFECT_TYPES: DefectTypeStyle[] = [
   { value: "non-compliance", label: "Non-compliance", bg: "#00b050", text: "#03210f", bgRgb: [0, 176, 80], textRgb: [3, 33, 15] },
   { value: "recommend", label: "Recommend", bg: "#92d050", text: "#1a2e05", bgRgb: [146, 208, 80], textRgb: [26, 46, 5] },
   { value: "note-only", label: "Note only", bg: "#ffffff", text: "#000000", bgRgb: [255, 255, 255], textRgb: [0, 0, 0] },
+  { value: "afss-critical", label: "AFSS Critical", bg: "#c00000", text: "#ffffff", bgRgb: [192, 0, 0], textRgb: [255, 255, 255], afss: true },
+  { value: "afss-non-critical", label: "AFSS Non-critical", bg: "#ffff00", text: "#2a2600", bgRgb: [255, 255, 0], textRgb: [42, 38, 0], afss: true },
   { value: "rectified", label: "Rectified", bg: "#00b0f0", text: "#022a3a", bgRgb: [0, 176, 240], textRgb: [2, 42, 58], previousInspection: true, refText: "FF0070C0" },
   { value: "outstanding", label: "Outstanding", bg: "#b1a0c7", text: "#2a1a40", bgRgb: [177, 160, 199], textRgb: [42, 26, 64], previousInspection: true, refText: "FF7030A0" },
 ];
 
 export function defectTypeStyle(value: DefectType | undefined): DefectTypeStyle | undefined {
   return DEFECT_TYPES.find((t) => t.value === value);
+}
+
+// The picker's options for a site: Project sites get neither the AFSS nor
+// the previous-inspection ones; the AFSS ones are EnFact only.
+export function pickerDefectTypes(isProject: boolean, enfact = IS_ENFACT): DefectTypeStyle[] {
+  return DEFECT_TYPES.filter((t) => !isProject || (!t.previousInspection && !t.afss)).filter((t) => enfact || !t.afss);
 }
