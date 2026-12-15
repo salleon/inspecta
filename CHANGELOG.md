@@ -7,6 +7,9 @@ the technical detail.
 
 ## 15 December 2026
 
+- **[EnFact] Out to coworkers with AFSS defect types and the town main
+  changes (still Build 10.0).** Android to coworkers.
+
 - **[EnFact] Town main: a reference shows as Low, and a town-main-only
   test is passed or failed.** On a flow test with pumps, a town main under
   the demand no longer reads like a fail: the report shows it in amber as
