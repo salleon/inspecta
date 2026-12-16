@@ -5,6 +5,15 @@ matches a commit on the `test` branch (called `advanced_controls` until
 29 September 2026) or `main`; the commit itself has
 the technical detail.
 
+## 16 December 2026
+
+- **[Both] FFCP fan numbers can have a decimal, like SEF-05.1.** On Add
+  fans, in One mode, the number pad now has a "." key, so fans such as
+  SEF 5.1 can be added. After adding 5.1 the next number is 5.2, and
+  − / + step the decimal; typing a whole number clears it. Batch stays
+  whole numbers. The fan types are now SPF, SAF, SEF, CPEF, CPSF and
+  KEF: CPSF added, ZPF removed.
+
 ## 15 December 2026
 
 - **[EnFact] Out to coworkers with the Excel Ref column fix (still Build

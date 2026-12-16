@@ -8,7 +8,7 @@ import { IconChevronLeft, IconEdit } from "../components/Icons";
 import RoundIconButton from "../components/RoundIconButton";
 import SiteKindIcon from "../components/SiteKindIcon";
 import ConfirmDialog from "../components/ConfirmDialog";
-import NumPad, { BLANK, plainKeys } from "../components/NumPad";
+import NumPad, { BLANK, k, plainKeys } from "../components/NumPad";
 import { Sheet } from "../components/TestsList";
 import "./FfcpTest.css";
 
@@ -35,7 +35,7 @@ const Cross = ({ size = 17 }: { size?: number }) => (
 // a fan's tile, with its checks for the mode shown
 type Item = { id: string; name: string; keys: string[]; labels: string[]; marks: FfcpFan["marks"]; notes: FfcpFan["notes"]; stats: Stats };
 
-type Group = { prefix: string; from: number; to: number };
+type Group = { prefix: string; from: number; to: number; sub?: string };
 
 export default function FfcpTestPage() {
   const { siteId, testId } = useParams();
@@ -405,22 +405,37 @@ function AddFans({ onAdd, onClose }: { onAdd: (names: string[]) => void; onClose
   const [groups, setGroups] = useState<Group[]>([]);
   const [pad, setPad] = useState<null | "one" | "from" | "to">(null);
   const [typed, setTyped] = useState("");
+  // One only: the part after a decimal point (SEF-05.1), as typed
+  const [sub, setSub] = useState("");
   const type = FAN_TYPES.find((t) => prefix === `${t}-`);
 
-  const range = one ? seriesNames(prefix, from, from) : seriesNames(prefix, from, to);
+  const range = one ? seriesNames(prefix, from, from, sub) : seriesNames(prefix, from, to);
   const total = groups.reduce((n, g) => n + g.to - g.from + 1, 0);
   const span = (g: Group) => {
-    const n = seriesNames(g.prefix, g.from, g.to);
+    const n = seriesNames(g.prefix, g.from, g.to, g.sub);
     return n.length > 1 ? `${n[0]} – ${n[n.length - 1]}` : n[0];
   };
 
   function addGroup() {
-    setGroups((gs) => [...gs, { prefix, from, to: one ? from : to }]);
-    if (one) setFrom((n) => n + 1);
+    setGroups((gs) => [...gs, one ? { prefix, from, to: from, sub } : { prefix, from, to }]);
+    if (one) step(1);
+  }
+  // − and + (and adding one) step the decimal part when there is one: 5.1 → 5.2
+  function step(d: number) {
+    if (sub) setSub((s) => String(Math.max(1, Number(s) + d)));
+    else setFrom((n) => Math.max(1, n + d));
   }
 
   function commit() {
     if (!typed) return;
+    if (pad === "one") {
+      // "5.1" → 5 and .1; ".1" keeps the number and sets the decimal
+      const [whole, dec = ""] = typed.split(".");
+      if (whole) setFrom(Math.max(1, Number(whole)));
+      setSub(dec);
+      setTyped("");
+      return;
+    }
     const v = Math.max(1, Number(typed));
     if (pad === "to") setTo(Math.max(v, from));
     else {
@@ -439,7 +454,8 @@ function AddFans({ onAdd, onClose }: { onAdd: (names: string[]) => void; onClose
     else if (kk === "done") {
       commit();
       setPad(null);
-    } else if (/^\d$/.test(kk) && typed.length < 3) setTyped((t) => t + kk);
+    } else if (kk === "." && pad === "one" && !typed.includes(".")) setTyped((t) => t + kk);
+    else if (/^\d$/.test(kk) && (typed.includes(".") ? typed.split(".")[1].length < 2 : typed.length < 3)) setTyped((t) => t + kk);
   }
   useBackHandler(() => {
     if (pad) {
@@ -449,7 +465,8 @@ function AddFans({ onAdd, onClose }: { onAdd: (names: string[]) => void; onClose
     return false;
   });
 
-  const shownNum = (which: "from" | "to") => (pad === which || (which === "from" && pad === "one") ? typed || (which === "to" ? to : from) : which === "to" ? to : from);
+  const fromSub = one && sub ? `${from}.${sub}` : String(from);
+  const shownNum = (which: "from" | "to") => (pad === which || (which === "from" && pad === "one") ? typed || (which === "to" ? to : fromSub) : which === "to" ? to : fromSub);
 
   return (
     <div className="ff-sheet">
@@ -468,7 +485,10 @@ function AddFans({ onAdd, onClose }: { onAdd: (names: string[]) => void; onClose
               className={type === t ? "on" : ""}
               onClick={() => {
                 // a new type starts again at 01
-                if (type !== t) setFrom(1);
+                if (type !== t) {
+                  setFrom(1);
+                  setSub("");
+                }
                 setPrefix(`${t}-`);
               }}
             >
@@ -491,14 +511,14 @@ function AddFans({ onAdd, onClose }: { onAdd: (names: string[]) => void; onClose
           <input value={prefix} onChange={(e) => setPrefix(e.target.value)} aria-label="Fan name before the number" />
           {one ? (
             <>
-              <button className="ff-step" aria-label="One less" onClick={() => setFrom((n) => Math.max(1, n - 1))}>
+              <button className="ff-step" aria-label="One less" onClick={() => step(-1)}>
                 −
               </button>
               <button className={`ff-nbox${pad === "one" ? " on" : ""}`} onClick={() => openPad("one")}>
                 <small>NUMBER</small>
                 {shownNum("from")}
               </button>
-              <button className="ff-step" aria-label="One more" onClick={() => setFrom((n) => n + 1)}>
+              <button className="ff-step" aria-label="One more" onClick={() => step(1)}>
                 +
               </button>
             </>
@@ -533,7 +553,7 @@ function AddFans({ onAdd, onClose }: { onAdd: (names: string[]) => void; onClose
       <div className="ft">
         <button
           disabled={!total}
-          onClick={() => onAdd(groups.flatMap((g) => seriesNames(g.prefix, g.from, g.to)))}
+          onClick={() => onAdd(groups.flatMap((g) => seriesNames(g.prefix, g.from, g.to, g.sub)))}
           style={{ width: "100%", padding: "16px 0", borderRadius: 14, border: "none", background: "var(--accent)", color: "var(--accent-text)", fontSize: 16, fontWeight: 800, opacity: total ? 1 : 0.4 }}
         >
           {total ? `Add ${total} fan${total === 1 ? "" : "s"} to the test` : "Add a fan above first"}
@@ -545,10 +565,10 @@ function AddFans({ onAdd, onClose }: { onAdd: (names: string[]) => void; onClose
           head={
             <span style={{ fontSize: 15, fontWeight: 800 }}>
               <span className="np-tag">{pad === "one" ? "Number" : pad === "from" ? "From" : "To"}</span>
-              {typed || (pad === "to" ? to : from)}
+              {typed || (pad === "to" ? to : fromSub)}
             </span>
           }
-          keys={plainKeys(BLANK(1))}
+          keys={plainKeys(pad === "one" ? k(".", ".", "fn") : BLANK(1))}
           onKey={key}
         />
       )}

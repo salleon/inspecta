@@ -8,6 +8,12 @@ test("names a series with at least two digits", () => {
   assert.deepEqual(seriesNames("KEF-", 3, 3), ["KEF-03"]);
 });
 
+test("a decimal part goes after the number", () => {
+  assert.deepEqual(seriesNames("SEF-", 5, 5, "1"), ["SEF-05.1"]);
+  assert.deepEqual(seriesNames("SEF-", 5, 5, "12"), ["SEF-05.12"]);
+  assert.deepEqual(seriesNames("SEF-", 5, 5, ""), ["SEF-05"]);
+});
+
 test("counts each mode, and fails without a note", () => {
   const t = newFfcpTest();
   const a = newFan("SPF-01");

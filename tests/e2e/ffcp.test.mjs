@@ -45,10 +45,28 @@ test("a panel test from a site's Other tests: add fans one at a time and as a ba
   await page.click('.ff-sheet button:has-text("SAF")');
   await page.click('button:has-text("+ Add SAF-01")');
   await page.click('button:has-text("+ Add SAF-02")');
+  const key = (k) => page.locator(`.np-key[aria-label="${k}"]`).dispatchEvent("pointerdown");
+  // One takes a decimal point (SAF-05.1); + steps the decimal, a whole number clears it
+  await page.click(".ff-nbox:has-text('NUMBER')");
+  for (const c of ["5", ".", "1", "Done"]) await key(c);
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('button:has-text("+ Add SAF-05.1")').count(), 1, "decimal typed");
+  await page.click('[aria-label="One more"]');
+  assert.equal(await page.locator('button:has-text("+ Add SAF-05.2")').count(), 1, "+ steps the decimal");
+  await page.click(".ff-nbox:has-text('NUMBER')");
+  for (const c of ["3", "Done"]) await key(c);
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('button:has-text("+ Add SAF-03")').count(), 1, "a whole number clears the decimal");
   await page.click('.ff-nmode button:has-text("Batch")');
   await page.click('.ff-sheet button:has-text("SEF")');
+  // the types: CPSF in, ZPF out
+  assert.equal(await page.locator('.ff-sheet .ff-chips button:has-text("CPSF")').count(), 1);
+  assert.equal(await page.locator('.ff-sheet .ff-chips button:has-text("ZPF")').count(), 0);
+  // Batch is whole numbers only
+  await page.click(".ff-nbox:has-text('FROM')");
+  assert.equal(await page.locator('.np-key[aria-label="."]').count(), 0, "no decimal point in a batch");
+  await key("Done");
   // tapping the To box keeps what was typed in From (no To › key on the pad)
-  const key = (k) => page.locator(`.np-key[aria-label="${k}"]`).dispatchEvent("pointerdown");
   await page.click(".ff-nbox:has-text('FROM')");
   assert.equal(await page.locator('.np-key[aria-label="To ›"], .np-key[aria-label="‹ From"]').count(), 0);
   await key("2");

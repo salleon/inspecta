@@ -19,16 +19,17 @@ export const CONTROL = [
 export const FAN_CHECKS = [...INDICATION, ...CONTROL];
 
 // the shortcuts on Add fans
-export const FAN_TYPES = ["SPF", "SAF", "SEF", "ZPF", "CPEF", "KEF"];
+export const FAN_TYPES = ["SPF", "SAF", "SEF", "CPEF", "CPSF", "KEF"];
 
 // quick reasons on a fail's note (or type another)
 export const FAIL_REASONS = ["Indicator/operation mismatch", "Incorrect indication"];
 
-// "SPF-" 1 to 4 → SPF-01 … SPF-04 (at least two digits, more if the last needs it)
-export function seriesNames(prefix: string, from: number, to: number): string[] {
+// "SPF-" 1 to 4 → SPF-01 … SPF-04 (at least two digits, more if the last needs it);
+// a decimal part goes after the number: "SEF-" 5 sub "1" → SEF-05.1
+export function seriesNames(prefix: string, from: number, to: number, sub = ""): string[] {
   const width = Math.max(2, String(to).length);
   const out: string[] = [];
-  for (let n = from; n <= to; n++) out.push(prefix + String(n).padStart(width, "0"));
+  for (let n = from; n <= to; n++) out.push(prefix + String(n).padStart(width, "0") + (sub ? `.${sub}` : ""));
   return out;
 }
 
