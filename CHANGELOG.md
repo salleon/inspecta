@@ -7,6 +7,17 @@ the technical detail.
 
 ## 16 December 2026
 
+- **[Both] FFCP opens in Fire mode, and the mode you're in is the big
+  one.** Every panel test now starts in Fire mode, shown as a wide bar
+  with its count; Normal mode is a small button beside it. Tap Normal
+  mode and it grows while Fire shrinks. If nothing is ticked in Normal
+  mode, the PDF and Excel don't mention it at all (no table and no "Not
+  tested" result).
+
+- **[Both] Add fans: the name updates as you type.** The "+ Add" button
+  follows each number key, so it shows SEF-12 as soon as you type 12,
+  and tapping it adds that fan without pressing Done first.
+
 - **[Both] FFCP fan numbers can have a decimal, like SEF-05.1.** On Add
   fans, in One mode, the number pad now has a "." key, so fans such as
   SEF 5.1 can be added. After adding 5.1 the next number is 5.2, and

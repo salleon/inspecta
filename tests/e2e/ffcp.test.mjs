@@ -48,7 +48,10 @@ test("a panel test from a site's Other tests: add fans one at a time and as a ba
   const key = (k) => page.locator(`.np-key[aria-label="${k}"]`).dispatchEvent("pointerdown");
   // One takes a decimal point (SAF-05.1); + steps the decimal, a whole number clears it
   await page.click(".ff-nbox:has-text('NUMBER')");
-  for (const c of ["5", ".", "1", "Done"]) await key(c);
+  for (const c of ["5", ".", "1"]) await key(c);
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('button:has-text("+ Add SAF-05.1")').count(), 1, "the name follows the keys, before Done");
+  await key("Done");
   await page.waitForTimeout(300);
   assert.equal(await page.locator('button:has-text("+ Add SAF-05.1")').count(), 1, "decimal typed");
   await page.click('[aria-label="One more"]');
@@ -103,11 +106,15 @@ test("a cross just marks the fail; its reason is added from the box under it, an
   assert.equal(await page.locator(".ff-why.add").count(), 1);
   // a quick note on the fan itself
   await page.fill(".ff-notes textarea", "Label faded");
-  // jump to any fan, and fire mode is its own set of checks
+  // jump to any fan, and normal mode is its own set of checks
   await tile("SEF-02").click();
   await page.click('[aria-label="Stop pass"]');
-  await page.click('.ff-seg button:has-text("Fire mode")');
-  assert.match(await page.locator(".ff-seg button.on").innerText(), /0 of 25/);
+  // fire mode first, and the mode being tested is the wide one
+  assert.match(await page.locator(".ff-mode button.on").innerText(), /Fire mode/);
+  await page.click('.ff-mode button:has-text("Normal mode")');
+  assert.match(await page.locator(".ff-mode button.on").innerText(), /Normal mode[\s\S]*0 of 25/);
+  assert.equal(await page.locator(".ff-mode button:not(.on)", { hasText: "Fire mode" }).count(), 1, "fire is the small one now");
+  await page.click('.ff-mode button:has-text("Fire mode")');
 });
 
 test("it's kept: back on the job, the test's summary", async () => {
@@ -126,9 +133,9 @@ test("Export: the job's panel tests as a PDF, and as one Excel sheet", async () 
   const text = readFileSync(pdf.path, "latin1");
   assert.match(text, /^%PDF/);
   assert.match(text, /Fire fan control panel/);
-  assert.match(text, /NORMAL MODE/);
-  assert.doesNotMatch(text, /FIRE MODE/, "fire mode had nothing ticked: no table");
-  assert.match(text, /\(Not tested\)/, "its Result tile says so");
+  assert.match(text, /FIRE MODE/);
+  assert.doesNotMatch(text, /NORMAL MODE/, "normal mode had nothing ticked: no table");
+  assert.doesNotMatch(text, /Normal mode|Not tested/, "nor a Result box for it");
   assert.match(text, /Page 1/, "its own footer");
   await page.waitForTimeout(800);
   await page.click('button:has-text("Export")');

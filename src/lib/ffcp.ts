@@ -119,8 +119,9 @@ export function reportResults(test: FfcpTest): FfcpTile[] {
     const scope = whole ? `${plural(test.fans.length, "fan")} · ${modes.length === 2 ? "both modes tested" : `${modes[0] === "normal" ? "normal" : "fire"} mode only`}` : `${fails ? `on ${plural(fans, "fan")} · ` : ""}${passed} of ${all.length} checks pass`;
     return { name, tone: fails ? "fail" : "pass", value, line: [scope, left ? `${left} not checked` : ""].filter(Boolean).join(" · ") };
   };
+  // normal mode is optional: never tested, it isn't mentioned
   return [
-    tile("Normal mode", tested.includes("normal") ? ["normal"] : [], false),
+    ...(tested.includes("normal") ? [tile("Normal mode", ["normal"], false)] : []),
     tile("Fire mode", tested.includes("fire") ? ["fire"] : [], false),
     tile("The panel test", tested, true),
   ];

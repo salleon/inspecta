@@ -42,7 +42,7 @@ export default function FfcpTestPage() {
   const navigate = useNavigate();
   const [job, setJob] = useState<Site | null>(null);
   const [test, setTest] = useState<FfcpTest | null>(null);
-  const [mode, setMode] = useState<FfcpMode>("normal");
+  const [mode, setMode] = useState<FfcpMode>("fire");
   const [cur, setCur] = useState<string | null>(null);
   const [show, setShow] = useState<"all" | "todo" | "fails">("all");
   const [sheet, setSheet] = useState<null | "add" | "note" | "fan" | "panel" | "delete">(null);
@@ -233,15 +233,12 @@ export default function FfcpTestPage() {
         </button>
       </div>
 
+      {/* Fire mode first; the mode being tested is the wide one */}
       <div style={{ flexShrink: 0, padding: "0 16px 8px" }}>
-        <div className="ff-seg">
-          {(["normal", "fire"] as FfcpMode[]).map((m) => (
-            <button
-              key={m}
-              className={mode === m ? "on" : ""}
-              onClick={() => setMode(m)}
-            >
-              {m === "normal" ? "Normal mode" : "Fire mode"}
+        <div className="ff-mode">
+          {(["fire", "normal"] as FfcpMode[]).map((m) => (
+            <button key={m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>
+              <span>{m === "fire" ? "Fire mode" : "Normal mode"}</span>
               {modeLine(m)}
             </button>
           ))}
@@ -409,7 +406,19 @@ function AddFans({ onAdd, onClose }: { onAdd: (names: string[]) => void; onClose
   const [sub, setSub] = useState("");
   const type = FAN_TYPES.find((t) => prefix === `${t}-`);
 
-  const range = one ? seriesNames(prefix, from, from, sub) : seriesNames(prefix, from, to);
+  // the name follows what's being typed, before Done
+  let lf = from,
+    lt = to,
+    ls = sub;
+  if (typed && pad === "one") {
+    const [whole, dec = ""] = typed.split(".");
+    if (whole) lf = Math.max(1, Number(whole));
+    ls = dec;
+  } else if (typed && pad === "from") {
+    lf = Math.max(1, Number(typed));
+    lt = Math.max(lt, lf);
+  } else if (typed && pad === "to") lt = Math.max(Number(typed), lf);
+  const range = one ? seriesNames(prefix, lf, lf, ls) : seriesNames(prefix, lf, lt);
   const total = groups.reduce((n, g) => n + g.to - g.from + 1, 0);
   const span = (g: Group) => {
     const n = seriesNames(g.prefix, g.from, g.to, g.sub);
@@ -417,6 +426,25 @@ function AddFans({ onAdd, onClose }: { onAdd: (names: string[]) => void; onClose
   };
 
   function addGroup() {
+    // a number still on the pad counts
+    if (typed) {
+      setGroups((gs) => [...gs, one ? { prefix, from: lf, to: lf, sub: ls } : { prefix, from: lf, to: lt }]);
+      setTyped("");
+      setPad(null);
+      if (one) {
+        if (ls) {
+          setFrom(lf);
+          setSub(String(Number(ls) + 1));
+        } else {
+          setFrom(lf + 1);
+          setSub("");
+        }
+      } else {
+        setFrom(lf);
+        setTo(lt);
+      }
+      return;
+    }
     setGroups((gs) => [...gs, one ? { prefix, from, to: from, sub } : { prefix, from, to }]);
     if (one) step(1);
   }

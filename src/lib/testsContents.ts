@@ -77,7 +77,7 @@ export function stairRow(test: StairTest, sys: SpfSystem, page: number): Content
 }
 
 export function ffcpRow(test: FfcpTest, page: number): ContentsRow {
-  const whole = reportResults(test)[2];
+  const whole = reportResults(test).at(-1)!;
   return {
     title: "Fire fan control panel",
     sub: test.location?.trim() ?? "",

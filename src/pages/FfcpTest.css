@@ -1,10 +1,11 @@
 /* FFCP test (design canvas: FFCP mock-up v5). App style: pass #2bd47a and
    fail #ff7a6a as tinted chips with thin-stroke icons; FFCP coral marks the
    picked fan and the checks panel. */
-.ff-seg { display: flex; background: var(--panel); border: 1px solid var(--border-strong); border-radius: 12px; padding: 3px; gap: 3px; }
-.ff-seg button { flex: 1; padding: 8px 0; border-radius: 9px; border: none; background: none; color: var(--muted); font-size: 13.5px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.ff-seg small { font-size: 11px; font-weight: 800; color: var(--muted-2); }
-.ff-seg button.on { background: rgba(255, 122, 92, 0.16); color: var(--text); box-shadow: inset 0 0 0 1px #ff7a5c; }
+.ff-mode { display: flex; gap: 6px; }
+.ff-mode button { border-radius: 12px; border: 1px solid var(--border-strong); background: none; color: var(--muted); font-weight: 800; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 12px; font-size: 12px; }
+.ff-mode button small { font-size: 10.5px; font-weight: 800; color: var(--muted-2); }
+.ff-mode button.on { flex: 1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; padding: 11px 14px; font-size: 15.5px; background: rgba(255, 122, 92, 0.16); color: var(--text); border-color: #ff7a5c; }
+.ff-mode button.on small { margin-left: auto; font-size: 12px; }
 .ff-filter { display: flex; gap: 6px; }
 .ff-filter button { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border-strong); background: none; color: var(--muted); font-size: 12px; font-weight: 800; }
 .ff-filter button.on { color: var(--text); border-color: #ff7a5c; background: rgba(255, 122, 92, 0.12); }

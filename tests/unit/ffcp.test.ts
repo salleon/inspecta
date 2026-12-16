@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { modeStats, newFan, newFfcpTest, seriesNames, testSummary } from "../../src/lib/ffcp";
+import { modeStats, newFan, newFfcpTest, reportResults, seriesNames, testSummary } from "../../src/lib/ffcp";
 
 test("names a series with at least two digits", () => {
   assert.deepEqual(seriesNames("SPF-", 1, 4), ["SPF-01", "SPF-02", "SPF-03", "SPF-04"]);
@@ -31,4 +31,14 @@ test("says when everything passed", () => {
   for (const m of ["normal", "fire"]) for (const k of ["run", "stop", "fault", "on", "off"]) f.marks[`${m}.${k}`] = "y";
   t.fans = [f];
   assert.deepEqual(testSummary(t), { text: "1 fan · all passed", tone: "pass" });
+});
+
+test("the Result leaves normal mode out when it was never ticked", () => {
+  const t = newFfcpTest();
+  const f = newFan("SEF-01");
+  f.marks = { "fire.run": "y" };
+  t.fans = [f];
+  assert.deepEqual(reportResults(t).map((x) => x.name), ["Fire mode", "The panel test"]);
+  f.marks["normal.run"] = "y";
+  assert.deepEqual(reportResults(t).map((x) => x.name), ["Normal mode", "Fire mode", "The panel test"]);
 });
