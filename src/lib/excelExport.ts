@@ -247,11 +247,11 @@ async function fillFindingsSheet(wb: import("exceljs").Workbook, ws: import("exc
   const descCol = ws.getColumn(COL.description);
   const descPx = Math.max(colPx(descCol.width ?? 46), Math.ceil(neededPx));
   descCol.width = colWidthFor(descPx);
-  // Ref: just wide enough that "Outstanding" / "Rectified" under a ref
-  // doesn't wrap, when there's one
+  // Ref: wide enough that "Outstanding" / "Rectified" under a ref doesn't
+  // wrap, when there's one (12 wrapped in Excel zoomed out)
   if (items.some((i) => defectTypeStyle(i.finding.defectType)?.refText)) {
     const refCol = ws.getColumn(COL.ref);
-    refCol.width = Math.max(refCol.width ?? 10.8, 12);
+    refCol.width = Math.max(refCol.width ?? 10.8, 16);
   }
   const locPx = colPx(ws.getColumn(COL.location).width ?? 19);
   const actionPx = colPx(ws.getColumn(COL.action).width ?? 40);

@@ -5,6 +5,13 @@ matches a commit on the `test` branch (called `advanced_controls` until
 29 September 2026) or `main`; the commit itself has
 the technical detail.
 
+## 17 December 2026
+
+- **[EnFact] "Outstanding" really fits on one line in the Excel now.**
+  The 15 December fix made the Ref column just wide enough at 100% zoom,
+  but zoomed out (as you'd view a whole report) Excel still wrapped the
+  word. The column is now wider, with room to spare.
+
 ## 16 December 2026
 
 - **[Both] FFCP opens in Fire mode, and the mode you're in is the big

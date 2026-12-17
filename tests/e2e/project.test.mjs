@@ -104,6 +104,7 @@ test("AFSS Excel: the word under the Ref for Rectified / Outstanding", async () 
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(xlsx.path);
   const ws = wb.worksheets[0];
+  assert.ok(ws.getColumn(1).width >= 16, `Ref column wide enough for "Outstanding" zoomed out: ${ws.getColumn(1).width}`);
   const refs = [];
   ws.eachRow((row) => {
     const v = row.getCell(1).value;
