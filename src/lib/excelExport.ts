@@ -400,7 +400,8 @@ async function fillFindingsSheet(wb: import("exceljs").Workbook, ws: import("exc
 
     const risk = row.getCell(COL.risk);
     const defect = defectTypeStyle(finding.defectType);
-    if (defect) {
+    // rectified: the Risk box is left empty, the Status box says so
+    if (defect && !rectified) {
       risk.value = riskValue(defect);
       risk.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${defect.bg.slice(1).toUpperCase()}` } };
       risk.font = { ...FONT, bold: true, color: { argb: `FF${defect.text.slice(1).toUpperCase()}` } };
@@ -408,9 +409,16 @@ async function fillFindingsSheet(wb: import("exceljs").Workbook, ws: import("exc
     risk.alignment = centred;
 
     const status = row.getCell(COL.status);
-    // rectified: closed on the day it was found fixed
-    status.value = rectified ? date : "Open";
-    if (rectified) status.numFmt = "dd/mm/yy";
+    // rectified: closed on the day it was found fixed, shown as a blue
+    // box with "Rectified" over the date (dd/mm/yyyy)
+    status.value = "Open";
+    if (rectified && defect) {
+      const d = new Date(inspectionMs);
+      const dmy = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+      const ink = `FF${defect.text.slice(1).toUpperCase()}`;
+      status.value = { richText: [{ text: "Rectified\n", font: { ...FONT, size: 11, bold: true, color: { argb: ink } } }, { text: dmy, font: { ...FONT, size: 11, color: { argb: ink } } }] };
+      status.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${defect.bg.slice(1).toUpperCase()}` } };
+    }
     status.alignment = centred;
 
     const actionCell = row.getCell(COL.action);

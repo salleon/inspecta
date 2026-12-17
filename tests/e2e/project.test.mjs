@@ -116,9 +116,14 @@ test("AFSS Excel: the word under the Ref for Rectified / Outstanding", async () 
   ws.eachRow((row) => (byNote[row.getCell(3).value] = row));
   const rect = byNote["Door closer replaced"];
   const out = byNote["Exit sign still not illuminated"];
-  assert.ok(rect.getCell(6).value instanceof Date, String(rect.getCell(6).value));
-  assert.equal(rect.getCell(6).value.getTime(), rect.getCell(4).value.getTime());
-  assert.equal(rect.getCell(6).numFmt, "dd/mm/yy");
+  // Rectified: a blue Status box, "Rectified" over the inspection date; Risk left empty
+  const d = rect.getCell(4).value;
+  const dmy = `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
+  assert.deepEqual(rect.getCell(6).value.richText.map((r) => r.text), ["Rectified\n", dmy]);
+  assert.equal(rect.getCell(6).value.richText[0].font.bold, true);
+  assert.equal(rect.getCell(6).fill.fgColor.argb, "FF00B0F0");
+  assert.equal(rect.getCell(5).value ?? null, null);
+  assert.equal(rect.getCell(5).fill?.fgColor?.argb ?? null, null);
   assert.equal(rect.getCell(7).value ?? null, null);
   assert.equal(out.getCell(6).value, "Open");
   assert.ok(out.getCell(7).value?.richText, "Outstanding keeps its suggestion");

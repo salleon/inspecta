@@ -7,6 +7,11 @@ the technical detail.
 
 ## 17 December 2026
 
+- **[EnFact] Rectified shows in the Status box in the Excel, with its
+  date.** A rectified item's Status / Date Closed box is now blue with
+  "Rectified" over the date it was found fixed (e.g. 17/12/2026), and its
+  Risk Level box is left empty. The PDF is unchanged.
+
 - **[EnFact] "Outstanding" really fits on one line in the Excel now.**
   The 15 December fix made the Ref column just wide enough at 100% zoom,
   but zoomed out (as you'd view a whole report) Excel still wrapped the
