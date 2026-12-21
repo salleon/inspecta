@@ -7,6 +7,9 @@ the technical detail.
 
 ## 21 December 2026
 
+- **[EnFact] Out to coworkers with FFCP fans per mode (still Build
+  10.0).** Android to coworkers.
+
 - **[Both] FFCP: Normal mode starts blank, and fans can come out of one
   mode only.** Fans you add go into the mode you're in, so a panel set
   up in Fire mode no longer fills Normal mode too. In Normal mode, each
