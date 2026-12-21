@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { modeStats, newFan, newFfcpTest, reportResults, seriesNames, testSummary } from "../../src/lib/ffcp";
+import { addFansTo, modeFans, modeStats, newFan, newFfcpTest, removeFromMode, reportResults, seriesNames, testSummary } from "../../src/lib/ffcp";
 
 test("names a series with at least two digits", () => {
   assert.deepEqual(seriesNames("SPF-", 1, 4), ["SPF-01", "SPF-02", "SPF-03", "SPF-04"]);
@@ -41,4 +41,38 @@ test("the Result leaves normal mode out when it was never ticked", () => {
   assert.deepEqual(reportResults(t).map((x) => x.name), ["Fire mode", "The panel test"]);
   f.marks["normal.run"] = "y";
   assert.deepEqual(reportResults(t).map((x) => x.name), ["Normal mode", "Fire mode", "The panel test"]);
+});
+
+test("fans go in the mode they're added in; the other mode stays blank till they're added there", () => {
+  const t = newFfcpTest();
+  t.fans = addFansTo(t, ["SPF-01", "SPF-02"], "fire").fans;
+  assert.deepEqual(modeFans(t, "fire").map((f) => f.name), ["SPF-01", "SPF-02"]);
+  assert.equal(modeFans(t, "normal").length, 0);
+  assert.deepEqual(modeStats(t, "normal"), { done: 0, total: 0, fails: 0, noNote: 0 });
+  t.fans[0].marks = { "fire.run": "y" };
+  // quick add into normal: the same fan, its fire checks kept, no duplicate
+  const r = addFansTo(t, ["SPF-01"], "normal");
+  t.fans = r.fans;
+  assert.equal(t.fans.length, 2);
+  assert.equal(r.first, t.fans[0].id);
+  assert.equal(t.fans[0].notIn, undefined);
+  assert.equal(t.fans[0].marks["fire.run"], "y");
+  assert.deepEqual(modeFans(t, "normal").map((f) => f.name), ["SPF-01"]);
+  assert.equal(modeStats(t, "normal").total, 5);
+});
+
+test("a fan removed from normal mode keeps its fire checks and isn't reported in normal", () => {
+  const t = newFfcpTest();
+  const a = newFan("SEF-01");
+  a.marks = { "normal.run": "y", "normal.stop": "y", "normal.fault": "y", "normal.on": "y", "normal.off": "y", "fire.run": "y" };
+  const b = newFan("SEF-02");
+  b.marks = { "normal.run": "n", "fire.run": "y" };
+  b.notes = { "normal.run": "No light" };
+  t.fans = [a, removeFromMode(b, "normal")];
+  assert.deepEqual(t.fans[1].marks, { "fire.run": "y" });
+  assert.deepEqual(t.fans[1].notes, {});
+  assert.deepEqual(modeFans(t, "normal").map((f) => f.name), ["SEF-01"]);
+  assert.deepEqual(modeStats(t, "normal"), { done: 5, total: 5, fails: 0, noNote: 0 });
+  // normal: all pass, nothing "not checked" from the removed fan
+  assert.deepEqual(reportResults(t)[0], { name: "Normal mode", tone: "pass", value: "All pass", line: "5 of 5 checks pass" });
 });

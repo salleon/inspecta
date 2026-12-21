@@ -56,7 +56,45 @@ export function stats(marks: FfcpMarks, notes: FfcpNotes, keys: string[]): Stats
 const add = (a: Stats, b: Stats): Stats => ({ done: a.done + b.done, total: a.total + b.total, fails: a.fails + b.fails, noNote: a.noNote + b.noNote });
 const ZERO: Stats = { done: 0, total: 0, fails: 0, noNote: 0 };
 
-export const fanStats = (fan: FfcpFan, mode: FfcpMode) => stats(fan.marks, fan.notes, fanKeys(mode));
+// a fan removed from a mode isn't in it: not shown, counted or reported
+export const inMode = (fan: FfcpFan, mode: FfcpMode) => !fan.notIn?.includes(mode);
+export const modeFans = (test: FfcpTest, mode: FfcpMode) => test.fans.filter((f) => inMode(f, mode));
+
+// take a fan out of one mode, that mode's checks and notes with it
+export function removeFromMode(fan: FfcpFan, mode: FfcpMode): FfcpFan {
+  const marks = { ...fan.marks };
+  const notes = { ...fan.notes };
+  for (const key of fanKeys(mode)) {
+    delete marks[key];
+    delete notes[key];
+  }
+  return { ...fan, marks, notes, notIn: [...new Set([...(fan.notIn ?? []), mode])] };
+}
+
+// Add fans in a mode: a fan of that name in the other mode joins this one
+// (its checks there kept); the rest are new fans, in this mode only, so
+// the other mode stays blank until its fans are added there too
+export function addFansTo(test: FfcpTest, names: string[], mode: FfcpMode): { fans: FfcpFan[]; first: string | null } {
+  let first: string | null = null;
+  const fans = test.fans.map((f) => f);
+  for (const name of names) {
+    const i = fans.findIndex((f) => f.name === name && !inMode(f, mode));
+    if (i >= 0) {
+      const notIn = fans[i].notIn!.filter((m) => m !== mode);
+      const back: FfcpFan = { ...fans[i], notIn };
+      if (!notIn.length) delete back.notIn;
+      fans[i] = back;
+      first ??= back.id;
+    } else {
+      const f = { ...newFan(name), notIn: [mode === "fire" ? "normal" : "fire"] as FfcpMode[] };
+      fans.push(f);
+      first ??= f.id;
+    }
+  }
+  return { fans, first };
+}
+
+export const fanStats = (fan: FfcpFan, mode: FfcpMode) => stats(fan.marks, fan.notes, inMode(fan, mode) ? fanKeys(mode) : []);
 
 // one mode's checks, every fan's
 export function modeStats(test: FfcpTest, mode: FfcpMode): Stats {
@@ -106,7 +144,7 @@ const plural = (k: number, w: string) => `${k} ${w}${k === 1 ? "" : "s"}`;
 // a tile per mode, then the whole test (the modes tested only)
 export function reportResults(test: FfcpTest): FfcpTile[] {
   const tested = modesTested(test);
-  const marksOf = (modes: FfcpMode[]) => test.fans.flatMap((f) => modes.flatMap((m) => FAN_CHECKS.map(([k]) => f.marks[`${m}.${k}`])));
+  const marksOf = (modes: FfcpMode[]) => modes.flatMap((m) => modeFans(test, m).flatMap((f) => FAN_CHECKS.map(([k]) => f.marks[`${m}.${k}`])));
   const fansFailing = (modes: FfcpMode[]) => test.fans.filter((f) => modes.some((m) => FAN_CHECKS.some(([k]) => f.marks[`${m}.${k}`] === "n"))).length;
   const tile = (name: string, modes: FfcpMode[], whole: boolean): FfcpTile => {
     if (!modes.length) return { name, tone: null, value: "Not tested", line: "" };

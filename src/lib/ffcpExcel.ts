@@ -1,6 +1,6 @@
 import type { Workbook } from "exceljs";
 import type { FfcpTest, Site } from "../db/types";
-import { FAN_CHECKS, HEADS, INDICATION, modesTested, reportNoteRows, reportResults } from "./ffcp";
+import { FAN_CHECKS, HEADS, INDICATION, modeFans, modesTested, reportNoteRows, reportResults } from "./ffcp";
 import { sheetName } from "./excelSheetName";
 import { numericDate } from "./dates";
 import { excelLogo } from "./flowExcel";
@@ -135,6 +135,7 @@ export async function addFfcpSheet(wb: Workbook, tests: FfcpTest[], site: Pick<S
     r++;
 
     for (const mode of modesTested(test)) {
+      const fans = modeFans(test, mode);
       section(mode === "normal" ? "Normal mode" : "Fire mode");
       // FAN NAME down two rows; INDICATION and MANUAL CONTROL over their checks
       ws.mergeCells(r, FIRST, r + 1, FIRST + 1);
@@ -150,7 +151,7 @@ export async function addFfcpSheet(wb: Workbook, tests: FfcpTest[], site: Pick<S
         if (c0 + i === cut) ws.getCell(r + 1, c0 + i).border = { ...box, left: split };
       });
       r += 2;
-      test.fans.forEach((fan, k) => {
+      fans.forEach((fan, k) => {
         const stripe = k % 2 ? fill("FFF6F9FB") : undefined;
         const name = merge(r, FIRST, FIRST + 1);
         name.value = fan.name;

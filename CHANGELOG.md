@@ -5,6 +5,17 @@ matches a commit on the `test` branch (called `advanced_controls` until
 29 September 2026) or `main`; the commit itself has
 the technical detail.
 
+## 21 December 2026
+
+- **[Both] FFCP: Normal mode starts blank, and fans can come out of one
+  mode only.** Fans you add go into the mode you're in, so a panel set
+  up in Fire mode no longer fills Normal mode too. In Normal mode, each
+  Fire mode fan is a "+" tile: tap one to add it, or "All from fire
+  mode" for the lot. A fan's edit box now has "Remove from Normal mode"
+  (or Fire mode), which takes it and its checks out of that mode only;
+  "Delete from both modes" still removes it entirely. The PDF and Excel
+  list each mode's own fans.
+
 ## 17 December 2026
 
 - **[EnFact] Out to coworkers with the FFCP and Excel changes (still

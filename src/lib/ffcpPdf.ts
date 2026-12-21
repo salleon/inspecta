@@ -1,6 +1,6 @@
 import type { jsPDF as JsPDF } from "jspdf";
 import type { FfcpTest, Site } from "../db/types";
-import { CONTROL, FAN_CHECKS, HEADS, INDICATION, modesTested, reportNoteRows, reportResults, type FfcpTile } from "./ffcp";
+import { CONTROL, FAN_CHECKS, HEADS, INDICATION, modeFans, modesTested, reportNoteRows, reportResults, type FfcpTile } from "./ffcp";
 import { FAIL_FILL, FAIL_INK, INK, LINE, NAVY, PAGE, SOFT, type Logo } from "./stairPdf";
 import { numericDate } from "./dates";
 import { drawReportHeading } from "./reportHeading";
@@ -133,12 +133,13 @@ function drawTest(doc: JsPDF, test: FfcpTest, site: SiteInfo, logo: Logo) {
   };
 
   for (const mode of modesTested(test)) {
+    const fans = modeFans(test, mode);
     // a short table stays whole; a long one starts with room for its first rows
-    fit(13 + groupH + headH + Math.min(test.fans.length, 3) * rowH);
-    if (13 + groupH + headH + test.fans.length * rowH <= BOTTOM - M - 30) fit(13 + groupH + headH + test.fans.length * rowH);
+    fit(13 + groupH + headH + Math.min(fans.length, 3) * rowH);
+    if (13 + groupH + headH + fans.length * rowH <= BOTTOM - M - 30) fit(13 + groupH + headH + fans.length * rowH);
     y = sectionTitle(doc, mode === "normal" ? "Normal mode" : "Fire mode", y);
     head();
-    test.fans.forEach((fan, r) => {
+    fans.forEach((fan, r) => {
       if (y + rowH > BOTTOM) {
         y = newPage();
         y = sectionTitle(doc, `${mode === "normal" ? "Normal mode" : "Fire mode"} (continued)`, y);

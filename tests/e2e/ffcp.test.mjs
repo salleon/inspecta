@@ -112,9 +112,25 @@ test("a cross just marks the fail; its reason is added from the box under it, an
   // fire mode first, and the mode being tested is the wide one
   assert.match(await page.locator(".ff-mode button.on").innerText(), /Fire mode/);
   await page.click('.ff-mode button:has-text("Normal mode")');
-  assert.match(await page.locator(".ff-mode button.on").innerText(), /Normal mode[\s\S]*0 of 25/);
   assert.equal(await page.locator(".ff-mode button:not(.on)", { hasText: "Fire mode" }).count(), 1, "fire is the small one now");
+  // normal mode starts blank: fire mode's fans are a tap away, one or all
+  assert.match(await page.locator(".ff-mode button.on").innerText(), /Normal mode[\s\S]*0 of 0/);
+  assert.equal(await page.locator(".ff-tile:not(.add)").count(), 0, "no fans in normal mode yet");
+  await page.click('[aria-label="Add SEF-02 to Normal mode"]');
+  assert.equal(await tile("SEF-02").count(), 1);
+  assert.match(await tile("SEF-02").innerText(), /to do/, "normal mode has its own checks");
+  assert.match(await page.locator(".ff-mode button.on").innerText(), /0 of 5/);
+  await page.click('button:has-text("+ All from fire mode")');
+  assert.match(await page.locator(".ff-mode button.on").innerText(), /0 of 25/);
+  assert.equal(await page.locator('.ff-tile.add:has-text("All from")').count(), 0);
+  // taken out of normal mode only: still in fire mode
+  await tile("SEF-03").click();
+  await page.click('[aria-label="Edit fan"]');
+  await page.click('button:has-text("Remove from Normal mode")');
+  assert.equal(await page.locator('.ff-tile:not(.add)', { hasText: "SEF-03" }).count(), 0);
+  assert.match(await page.locator(".ff-mode button.on").innerText(), /0 of 20/);
   await page.click('.ff-mode button:has-text("Fire mode")');
+  assert.equal(await tile("SEF-03").count(), 1, "still in fire mode");
 });
 
 test("it's kept: back on the job, the test's summary", async () => {

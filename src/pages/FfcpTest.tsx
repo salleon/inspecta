@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { FfcpFan, FfcpMark, FfcpTest, Site } from "../db/types";
 import { getSite, saveSiteFfcp } from "../db/db";
-import { CONTROL, FAN_TYPES, INDICATION, FAIL_REASONS, fanKeys, fanStats, modeStats, newFan, seriesNames, type FfcpMode, type Stats } from "../lib/ffcp";
+import { CONTROL, FAN_TYPES, INDICATION, FAIL_REASONS, addFansTo, fanKeys, fanStats, inMode, modeFans, modeStats, removeFromMode, seriesNames, type FfcpMode, type Stats } from "../lib/ffcp";
 import { useBackHandler } from "../lib/backButton";
 import { IconChevronLeft, IconEdit } from "../components/Icons";
 import RoundIconButton from "../components/RoundIconButton";
@@ -15,7 +15,8 @@ import "./FfcpTest.css";
 // One fire fan control panel test (design canvas: FFCP mock-up v6). Every
 // fan is a tile to jump to in any order; the picked one's checks sit in the
 // panel below: indication (run, stop, fault) beside control (on, off), and
-// notes. Normal mode and fire mode are each checked. Ticks and crosses stay
+// notes. Normal mode and fire mode are each checked; a fan is added to the
+// mode being tested, and the other mode's fans are a tap away. Ticks and crosses stay
 // where they're tapped; a cross's reason is added from the box under it. Add fans: a type, then one number at a time or a batch.
 
 const PASS = "#2bd47a";
@@ -58,7 +59,7 @@ export default function FfcpTestPage() {
       setJob(s);
       setTest(t);
       if (t) {
-        setCur(t.fans[0]?.id ?? null);
+        setCur(modeFans(t, "fire")[0]?.id ?? null);
         if (!t.fans.length) setSheet("add");
       }
     });
@@ -100,11 +101,15 @@ export default function FfcpTestPage() {
     const keys = fanKeys(mode);
     return { id: f.id, name: f.name, keys, labels: [...INDICATION, ...CONTROL].map(([, l]) => l), marks: f.marks, notes: f.notes, stats: fanStats(f, mode) };
   };
-  const items = test.fans.map(fanItem);
+  const items = modeFans(test, mode).map(fanItem);
+  const other: FfcpMode = mode === "fire" ? "normal" : "fire";
+  const modeName = (m: FfcpMode) => (m === "fire" ? "Fire mode" : "Normal mode");
+  // the other mode's fans not in this one yet: a tap adds one here
+  const missing = test.fans.filter((f) => !inMode(f, mode));
   const open = (s: Stats) => s.done < s.total;
   const shown = show === "todo" ? items.filter((i) => open(i.stats)) : show === "fails" ? items.filter((i) => i.stats.fails) : items;
   const item = items.find((i) => i.id === cur) ?? null;
-  const fan = test.fans.find((f) => f.id === cur);
+  const fan = item ? test.fans.find((f) => f.id === cur) : undefined;
 
   function nextOpen(from: string | null) {
     const i = items.findIndex((x) => x.id === from);
@@ -154,13 +159,20 @@ export default function FfcpTestPage() {
     save({ ...test!, fans: test!.fans.map((f) => (f.id === fan.id ? { ...f, note: text } : f)) });
   }
 
+  // new fans go in the mode being tested only
   function addFans(names: string[]) {
     if (!names.length) return;
-    const fresh = names.map(newFan);
-    save({ ...test!, fans: [...test!.fans, ...fresh] });
+    const { fans, first } = addFansTo(test!, names, mode);
+    save({ ...test!, fans });
     setShow("all");
-    setCur(fresh[0].id);
+    setCur(first);
     setSheet(null);
+  }
+
+  function pickMode(m: FfcpMode) {
+    setMode(m);
+    const f = test!.fans.find((x) => x.id === cur);
+    if (!f || !inMode(f, m)) setCur(modeFans(test!, m)[0]?.id ?? null);
   }
 
   const label = (key: string) => {
@@ -237,7 +249,7 @@ export default function FfcpTestPage() {
       <div style={{ flexShrink: 0, padding: "0 16px 8px" }}>
         <div className="ff-mode">
           {(["fire", "normal"] as FfcpMode[]).map((m) => (
-            <button key={m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>
+            <button key={m} className={mode === m ? "on" : ""} onClick={() => pickMode(m)}>
               <span>{m === "fire" ? "Fire mode" : "Normal mode"}</span>
               {modeLine(m)}
             </button>
@@ -264,6 +276,16 @@ export default function FfcpTestPage() {
               </button>
             );
           })}
+          {missing.map((f) => (
+            <button key={f.id} className="ff-tile add" aria-label={`Add ${f.name} to ${modeName(mode)}`} onClick={() => addFans([f.name])}>
+              + {f.name}
+            </button>
+          ))}
+          {missing.length > 1 && (
+            <button className="ff-tile add" onClick={() => addFans(missing.map((f) => f.name))}>
+              + All from {modeName(other).toLowerCase()}
+            </button>
+          )}
           <button className="ff-tile add" onClick={() => setSheet("add")}>
             + Add fans
           </button>
@@ -310,7 +332,7 @@ export default function FfcpTestPage() {
               </div>
           </>
         ) : (
-          <div style={{ fontSize: 14, fontWeight: 700, color: "var(--muted)", textAlign: "center", padding: "6px 0" }}>{test.fans.length ? "Pick a fan above" : "Add the panel's fans to start"}</div>
+          <div style={{ fontSize: 14, fontWeight: 700, color: "var(--muted)", textAlign: "center", padding: "6px 0" }}>{items.length ? "Pick a fan above" : missing.length ? `Add fans from ${modeName(other).toLowerCase()} above` : "Add the panel's fans to start"}</div>
         )}
         <button onClick={back} style={{ width: "100%", padding: "15px 0", borderRadius: 14, border: "none", background: "var(--accent)", color: "var(--accent-text)", fontSize: 16, fontWeight: 800 }}>
           Done
@@ -365,9 +387,21 @@ export default function FfcpTestPage() {
           >
             Save
           </button>
+          {sheet === "fan" && fan && inMode(fan, other) && (
+            <button
+              onClick={() => {
+                save({ ...test, fans: test.fans.map((f) => (f.id === fan.id ? removeFromMode(f, mode) : f)) });
+                setCur(items.find((i) => i.id !== fan.id)?.id ?? null);
+                setSheet(null);
+              }}
+              style={{ ...ghost, color: FAIL, borderColor: "rgba(255,93,93,.4)" }}
+            >
+              Remove from {modeName(mode)}
+            </button>
+          )}
           {sheet === "fan" && (
             <button onClick={() => setSheet("delete")} style={{ ...ghost, color: FAIL, borderColor: "rgba(255,93,93,.4)" }}>
-              Delete fan
+              {fan && inMode(fan, other) ? "Delete from both modes" : "Delete fan"}
             </button>
           )}
         </Sheet>
@@ -381,7 +415,7 @@ export default function FfcpTestPage() {
           onConfirm={() => {
             const fans = test.fans.filter((f) => f.id !== fan.id);
             save({ ...test, fans });
-            setCur(fans[0]?.id ?? null);
+            setCur(items.find((i) => i.id !== fan.id)?.id ?? null);
             setSheet(null);
           }}
         />

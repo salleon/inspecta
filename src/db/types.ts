@@ -346,6 +346,9 @@ export interface FfcpFan {
   notes: FfcpNotes;
   // a quick note on the fan itself, whatever the mode
   note?: string;
+  // the mode(s) it was removed from (e.g. a fan that only runs in fire
+  // mode): not shown, counted or reported there. Absent: in both.
+  notIn?: ("normal" | "fire")[];
 }
 
 export interface FfcpTest {
